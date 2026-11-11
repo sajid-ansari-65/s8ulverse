@@ -52,3 +52,4 @@ packages/db/prisma/*.db-journal
 .env*
 db-backup/
 seed-assets/exportDB/
+node_modules.nosync/
