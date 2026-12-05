@@ -946,14 +946,14 @@ const run = async () => {
     await payload.create({ collection: 'matches', data: { ...m, event: 'EWC 2026', status: 'UPCOMING' } as never })
   }
 
-  // ── Navigation (header + footer menus + Partners) ───────
+  // ── Navigation (header + footer menus) ───────
+  // Add { label: 'Partners', href: '/brands' } to both menus once /brands ships.
   await payload.updateGlobal({
     slug: 'navigation',
     data: {
       header: [
         { label: 'Players', href: '/players' },
         { label: 'Orgs', href: '/orgs' },
-        { label: 'Partners', href: '/brands' },
         { label: 'EWC 2026', href: '/ewc' },
         { label: 'Honours', href: '/achievements' },
         { label: 'About', href: '/about' },
@@ -964,7 +964,6 @@ const run = async () => {
           links: [
             { label: 'Players', href: '/players' },
             { label: 'Organizations', href: '/orgs' },
-            { label: 'Partners', href: '/brands' },
             { label: 'EWC 2026', href: '/ewc' },
             { label: 'Honours', href: '/achievements' },
           ],
