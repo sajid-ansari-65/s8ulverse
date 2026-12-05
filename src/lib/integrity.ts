@@ -1,4 +1,4 @@
-import type { CollectionAfterDeleteHook } from 'payload'
+import type { CollectionAfterDeleteHook, CollectionBeforeDeleteHook } from 'payload'
 
 // Normalize a hasMany relationship value (depth:0 ids, or populated docs) to ids.
 const toIds = (arr: unknown): Array<number | string> =>
@@ -6,26 +6,40 @@ const toIds = (arr: unknown): Array<number | string> =>
     m && typeof m === 'object' ? (m as { id: number | string }).id : (m as number | string),
   )
 
-// Payload has no DB-level cascade, so deleting a Member would otherwise leave
-// orphaned Tenure rows and stale member ids inside the hasMany relationship
-// lists on Achievements and Brands. This afterDelete hook prunes all three so
-// rosters, trophy winner-avatars, and brand attributions never point at a ghost.
+// Required references must go BEFORE the row they point at. Payload's Postgres
+// foreign keys are ON DELETE SET NULL, but tenures.member_id, tenures.org_id and
+// teams.org_id are NOT NULL (required fields). So the DB refuses the parent
+// delete while a child row still points at it, and an afterDelete hook never
+// gets the chance to clean up ("null value in column member_id violates not-null
+// constraint"). These beforeDelete hooks run inside the same transaction as the
+// delete (they pass `req`), so a failed delete rolls the children back too.
 //
-// Runs with `overrideAccess` — it's system cleanup, not a user action, and must
-// succeed regardless of who triggered the delete. (Orgs/Teams are near-static;
-// their cleanup is handled separately if/when needed.)
-export const cleanupMemberRefs: CollectionAfterDeleteHook = async ({ id, req }) => {
-  const { payload } = req
-
-  // 1. Delete this member's tenures — a stint with no member is meaningless.
-  await payload.delete({
+// They run with `overrideAccess`: this is system cleanup, not a user action, and
+// must succeed whoever triggered the delete (access to the parent was already
+// checked).
+export const deleteMemberTenures: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  // A stint with no member is meaningless.
+  await req.payload.delete({
     collection: 'tenures',
     where: { member: { equals: id } },
     overrideAccess: true,
     req,
   })
+}
 
-  // 2. Pull the id out of every Achievement.members / Brand.members hasMany list.
+export const deleteOrgChildren: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const { payload } = req
+  await payload.delete({ collection: 'tenures', where: { org: { equals: id } }, overrideAccess: true, req })
+  // Deleting teams runs their own cleanupTeamRefs (nulls optional team refs).
+  await payload.delete({ collection: 'teams', where: { org: { equals: id } }, overrideAccess: true, req })
+}
+
+// After a Member is gone: pull its id out of the hasMany lists on Achievements
+// and Brands, so trophy winner-avatars and brand attributions never point at a
+// ghost (and the docs' own afterChange revalidation fires).
+export const cleanupMemberRefs: CollectionAfterDeleteHook = async ({ id, req }) => {
+  const { payload } = req
+
   for (const collection of ['achievements', 'brands'] as const) {
     const affected = await payload.find({
       collection,
@@ -56,15 +70,13 @@ export const cleanupMemberRefs: CollectionAfterDeleteHook = async ({ id, req }) 
   }
 }
 
-// Organization delete → org is REQUIRED on tenures + teams (delete those), an
-// optional single on achievements (null it), and a hasMany on brands (pull it;
-// if that would empty `orgs` — minRows 1 — the brand has no family org left, so
-// delete it). Deleting teams here cascades into cleanupTeamRefs.
+// Organization delete → tenures + teams already went in deleteOrgChildren. Here:
+// org is an optional single on achievements (null it) and a hasMany on brands
+// (pull it; if that would empty `orgs` — minRows 1 — the brand has no family org
+// left, so delete it). Members whose current org this was still block the delete
+// (members.org is required): reassign them first.
 export const cleanupOrgRefs: CollectionAfterDeleteHook = async ({ id, req }) => {
   const { payload } = req
-
-  await payload.delete({ collection: 'tenures', where: { org: { equals: id } }, overrideAccess: true, req })
-  await payload.delete({ collection: 'teams', where: { org: { equals: id } }, overrideAccess: true, req })
 
   const achs = await payload.find({
     collection: 'achievements',

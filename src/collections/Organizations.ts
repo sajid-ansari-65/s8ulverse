@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { publicRead, editorUp } from '@/lib/access'
-import { cleanupOrgRefs } from '@/lib/integrity'
+import { cleanupOrgRefs, deleteOrgChildren } from '@/lib/integrity'
 
 // Maps Prisma `Organization` (S8UL, SouL, 8Bit, 8Bit Creative).
 export const Organizations: CollectionConfig = {
@@ -18,7 +18,9 @@ export const Organizations: CollectionConfig = {
     delete: editorUp,
   },
   hooks: {
-    // No DB cascade — delete dependent tenures/teams, scrub achievement/brand refs.
+    // No DB cascade. Tenures/teams first (their org_id is NOT NULL), then scrub
+    // achievement/brand refs. See lib/integrity.
+    beforeDelete: [deleteOrgChildren],
     afterDelete: [cleanupOrgRefs],
   },
   fields: [

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { publicRead, contributorUp, editorUp } from '@/lib/access'
-import { cleanupMemberRefs } from '@/lib/integrity'
+import { cleanupMemberRefs, deleteMemberTenures } from '@/lib/integrity'
 import { DNS_LABEL, RESERVED_SUBDOMAINS } from '@/lib/urls'
 
 // The central entity — players, creators, coaches, owners. Fields are grouped
@@ -21,8 +21,9 @@ export const Members: CollectionConfig = {
     delete: editorUp,
   },
   hooks: {
-    // Payload has no DB cascade — prune this member's tenures + any stale id
-    // refs in Achievements/Brands when the member is deleted.
+    // Tenures must go first (member_id is NOT NULL, so the DB would refuse the
+    // delete); then pull stale ids out of Achievements/Brands. See lib/integrity.
+    beforeDelete: [deleteMemberTenures],
     afterDelete: [cleanupMemberRefs],
   },
   fields: [
