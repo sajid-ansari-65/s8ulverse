@@ -360,7 +360,7 @@ const run = async () => {
   }
 
   const PHOTOS: Record<string, string> = {
-    nakul: 'nakul.png', goblin: 'goblin.png', jokerr: 'jokerr.png', legit: 'legit.png', thunder: 'thunder.png',
+    thug: 'thug.jpg', nakul: 'nakul.png', goblin: 'goblin.png', jokerr: 'jokerr.png', legit: 'legit.png', thunder: 'thunder.png',
   }
 
   const EXTRA_SOCIALS: Record<string, Array<{ platform: string; handle?: string; url: string; followers?: number }>> = {
