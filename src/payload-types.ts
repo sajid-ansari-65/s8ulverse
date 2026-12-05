@@ -552,8 +552,25 @@ export interface Founder {
   alias?: string | null;
   slug: string;
   role: string;
+  /**
+   * Shown in full on the card. Avoid ages and counts that go stale.
+   */
   bio?: string | null;
+  /**
+   * Portrait. Leave empty to use the linked member’s avatar.
+   */
   photo?: (number | null) | Media;
+  /**
+   * Their player/creator profile, if they have one. Adds a profile link to the card.
+   */
+  member?: (number | null) | Member;
+  socials?:
+    | {
+        platform: 'X' | 'INSTAGRAM' | 'LINKEDIN' | 'YOUTUBE' | 'WEBSITE';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Lower = shown first.
    */
@@ -1041,6 +1058,14 @@ export interface FoundersSelect<T extends boolean = true> {
   role?: T;
   bio?: T;
   photo?: T;
+  member?: T;
+  socials?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
   order?: T;
   updatedAt?: T;
   createdAt?: T;
