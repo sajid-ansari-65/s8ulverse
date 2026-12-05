@@ -38,7 +38,7 @@ groups: `(frontend)` (public) and `(payload)` (`/admin` + REST/GraphQL API).
 
 ## Getting started
 
-**Requirements:** Node `>= 20.9`, a Supabase Postgres database.
+**Requirements:** Node 24 (`nvm use` reads `.nvmrc`), a Supabase Postgres database.
 
 ```bash
 # 1. Install
