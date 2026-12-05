@@ -224,7 +224,7 @@ const run = async () => {
       socials: [{ platform: 'YOUTUBE', handle: 'KrutikaPlays', url: 'https://youtube.com/@KrutikaPlays', followers: 898000 }] },
     { slug: 'jokerkihaveli', ign: 'Joker Ki Haveli', realName: 'Gulrez Khan', role: 'CREATOR', orgSlug: '8bit-creative',
       bio: 'Content creator managed by 8Bit Creatives.',
-      socials: [{ platform: 'YOUTUBE', handle: 'JokerKiHaveli', url: 'https://youtube.com/@JokerKiHaveli', followers: 1700000 }] },
+      socials: [{ platform: 'YOUTUBE', handle: 'Jokerkihavelii', url: 'https://youtube.com/@Jokerkihavelii', followers: 2760000 }] },
 
     // — Team iQOOSouL (BGMI), current —
     { slug: 'nakul', ign: 'NakuL', realName: 'Nakul Sharma', role: 'PLAYER', orgSlug: 'soul', teamSlug: 'team-iqoosoul',
@@ -244,12 +244,14 @@ const run = async () => {
   // make them appear on the SouL legacy roster now; avatars/socials get enriched
   // in /admin over time (M's phased approach). isActive:false = "Former member".
   const alumni: MemberSeed[] = [
-    { slug: 'viper', ign: 'VipeR', realName: 'Yash Paresh Soni', role: 'PLAYER', orgSlug: 's8ul', isActive: false,
+    { slug: 'viper', ign: 'VipeR', realName: 'Yash Paresh Soni', role: 'PLAYER', orgSlug: 's8ul',
       bio: 'A founding member of Team SouL (2018).' },
     { slug: 'ayogi', ign: 'Ayogi', role: 'COACH', orgSlug: 'soul', isActive: true,
-      bio: 'Analyst-turned-coach for Team iQOOSouL.' },
+      bio: 'Analyst-turned-coach for Team iQOOSouL.',
+      socials: [{ platform: 'YOUTUBE', handle: 'ayogi', url: 'https://youtube.com/@ayogi', followers: 107000 }] },
 
-    { slug: 'sid', ign: 'Sid', role: 'MANAGER', orgSlug: 'soul', isActive: true, bio: 'Team manager for Team iQOOSouL.' },
+    { slug: 'sid', ign: 'Sid', role: 'MANAGER', orgSlug: 'soul', isActive: true, bio: 'Team manager for Team iQOOSouL.',
+      socials: [{ platform: 'YOUTUBE', handle: 'S8ULSID', url: 'https://youtube.com/@S8ULSID', followers: 731000 }] },
   ]
 
   // … 8Bit legacy roster (sourced from Liquipedia). Founder 8bit Thug already
@@ -259,13 +261,15 @@ const run = async () => {
   const eightbitRoster: MemberSeed[] = [
     // — Current owner —
     { slug: 'beg4mercy', ign: 'Beg4Mercy', realName: 'Mrinmoy Lahkar', role: 'OWNER', orgSlug: '8bit', isActive: true,
-      bio: 'Owner of 8Bit’s BGMI division (Team iQOO 8Bit) since 2022 — a former 8Bit player who now runs the roster.' },
+      bio: 'Owner of 8Bit’s BGMI division (Team iQOO 8Bit) since 2022 — a former 8Bit player who now runs the roster.',
+      socials: [{ platform: 'YOUTUBE', handle: '8bitbeg4mercy2', url: 'https://youtube.com/@8bitbeg4mercy2', followers: 553000 }] },
 
     // — Current Team iQOO 8Bit roster (BGMI) —
     { slug: 'sarang', ign: 'Sarang', realName: 'Sarangajyoti Deka', role: 'PLAYER', orgSlug: '8bit', teamSlug: 'team-iqoo-8bit',
       bio: 'Player for Team iQOO 8Bit (BGMI).' },
     { slug: 'juicy', ign: 'Juicy', realName: 'Vishwas Battoo', role: 'PLAYER', orgSlug: '8bit', teamSlug: 'team-iqoo-8bit',
-      bio: 'Player for Team iQOO 8Bit (BGMI).' },
+      bio: 'Player for Team iQOO 8Bit (BGMI).',
+      socials: [{ platform: 'YOUTUBE', handle: '8bitjuicy153', url: 'https://youtube.com/@8bitjuicy153', followers: 38600 }] },
     { slug: 'skipz', ign: 'Skipz', realName: 'Amaan Shaikh', role: 'PLAYER', orgSlug: '8bit', teamSlug: 'team-iqoo-8bit',
       bio: 'Player for Team iQOO 8Bit (BGMI).' },
     { slug: 'shubh', ign: 'Shubh', role: 'PLAYER', orgSlug: '8bit', teamSlug: 'team-iqoo-8bit',
@@ -287,7 +291,8 @@ const run = async () => {
 
   const PHOTOS: Record<string, string> = {
     thug: 'thug.jpg', mortal: 'mortal.jpg', 'payal-gaming': 'payal-gaming.jpg', snax: 'snax.jpg', regaltos: 'regaltos.jpg',
-    'krutika-plays': 'krutika-plays.jpg', viper: 'viper.jpg', nakul: 'nakul.png', goblin: 'goblin.png', jokerr: 'jokerr.png', legit: 'legit.png', thunder: 'thunder.png',
+    'krutika-plays': 'krutika-plays.jpg', viper: 'viper.jpg', jokerkihaveli: 'jokerkihaveli.jpg',
+    ayogi: 'ayogi.jpg', beg4mercy: 'beg4mercy.jpg', juicy: 'juicy.jpg', sid: 'sid.jpg', nakul: 'nakul.png', goblin: 'goblin.png', jokerr: 'jokerr.png', legit: 'legit.png', thunder: 'thunder.png',
   }
 
   const EXTRA_SOCIALS: Record<string, Array<{ platform: string; handle?: string; url: string; followers?: number }>> = {
