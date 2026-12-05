@@ -73,11 +73,18 @@ const nextConfig: NextConfig = {
       webpackConfig.resolve.alias = {
         ...webpackConfig.resolve.alias,
         undici: false,
-        // The Vercel Blob client upload handler imports the cloud-storage utils,
-        // which pull ALL of payload's server internals (file-type, dns, undici)
-        // into the browser bundle. Client uploads are disabled, so cut the whole
-        // package on the client — it's only used server-side.
-        '@payloadcms/plugin-cloud-storage': false,
+        // The Vercel Blob client upload handler imports the cloud-storage
+        // `/utilities`, which pull payload's server internals (file-type, dns,
+        // undici) into the browser bundle. Cut those, plus the server-only package
+        // root (`$` = exact match). Do NOT alias the bare package name: webpack
+        // aliases match subpaths too, so that also emptied
+        // `@payloadcms/plugin-cloud-storage/client`, whose createClientUploadHandler
+        // runs when the admin's import map loads. That crashed /admin with
+        // "createClientUploadHandler is not a function". `/client` only imports
+        // React + @payloadcms/ui, so it's browser-safe. `getFileKey` (from
+        // /utilities) only runs on a client upload, which is disabled.
+        '@payloadcms/plugin-cloud-storage$': false,
+        '@payloadcms/plugin-cloud-storage/utilities': false,
       }
       webpackConfig.resolve.fallback = {
         ...webpackConfig.resolve.fallback,
