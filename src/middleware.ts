@@ -1,12 +1,16 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { playerSubdomainsOn, playerUrl, rootHost, siteUrl, subdomainOf } from '@/lib/urls'
+import { hasPlayerHost, playerSubdomainsOn, playerUrl, rootHost, siteUrl, subdomainOf } from '@/lib/urls'
 
-// Per-player subdomains (see src/lib/urls.ts). One deployment serves every host:
+// Per-player hosts (see src/lib/urls.ts). One deployment serves every host:
 //
 //   mortal.example.com/              → rewrite to /players/mortal (URL bar unchanged)
 //   mortal.example.com/<anything>    → 308 to example.com/<anything> (main site pages)
 //   example.com/players/mortal       → 301 to mortal.example.com (one URL per profile)
+//
+// On Vercel's domain the player host is mortal-s8ul-hq.vercel.app instead.
+// Only members with a host (NEXT_PUBLIC_PLAYER_SUBDOMAINS) get the 301; the rest
+// keep /players/<slug>.
 //
 // The rewrite targets the existing ISR route, so caching and the admin's
 // revalidatePath('/players/<slug>') keep working unchanged. An unknown subdomain
@@ -37,7 +41,7 @@ export function middleware(req: NextRequest) {
 
   const isMainHost = host === rootHost || host === `www.${rootHost}`
   const old = isMainHost ? OLD_PROFILE.exec(pathname) : null
-  if (old) return NextResponse.redirect(`${playerUrl(old[1])}${search}`, 301)
+  if (old && hasPlayerHost(old[1])) return NextResponse.redirect(`${playerUrl(old[1])}${search}`, 301)
 
   return NextResponse.next()
 }

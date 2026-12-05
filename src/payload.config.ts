@@ -158,10 +158,16 @@ export default buildConfig({
   plugins: [
     // Media → Vercel Blob (local /media is ephemeral on Vercel serverless).
     // Token is wired into every Vercel env + pulled to .env.local for dev.
+    // addRandomSuffix: Blob refuses to overwrite an existing path, and Payload
+    // only de-duplicates names against its own DB. After a DB reset the store
+    // still holds old files (logo-1.png …), so a fresh upload could collide and
+    // fail. A random suffix makes every key unique; the stored filename carries
+    // it, so /api/media/file/<filename> still resolves.
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
       collections: { media: true },
       token: process.env.BLOB_READ_WRITE_TOKEN,
+      addRandomSuffix: true,
     }),
   ],
 })
