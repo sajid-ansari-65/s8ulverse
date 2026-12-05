@@ -222,7 +222,7 @@ const run = async () => {
     { slug: 'krutika-plays', ign: 'Krutika Plays', realName: 'Krutika Ojha', role: 'CREATOR', orgSlug: '8bit-creative',
       bio: 'Gaming creator and streamer under 8Bit Creatives.',
       socials: [{ platform: 'YOUTUBE', handle: 'KrutikaPlays', url: 'https://youtube.com/@KrutikaPlays', followers: 898000 }] },
-    { slug: 'joker-ki-haveli', ign: 'Joker Ki Haveli', realName: 'Gulrez Khan', role: 'CREATOR', orgSlug: '8bit-creative',
+    { slug: 'jokerkihaveli', ign: 'Joker Ki Haveli', realName: 'Gulrez Khan', role: 'CREATOR', orgSlug: '8bit-creative',
       bio: 'Content creator managed by 8Bit Creatives.',
       socials: [{ platform: 'YOUTUBE', handle: 'JokerKiHaveli', url: 'https://youtube.com/@JokerKiHaveli', followers: 1700000 }] },
 
@@ -420,7 +420,7 @@ const run = async () => {
     'payal-gaming': [{ orgSlug: '8bit-creative', role: 'CREATOR', joinedAt: '2022-01-01' }],
     snax: [{ orgSlug: '8bit-creative', role: 'CREATOR', joinedAt: '2021-01-01' }],
     'krutika-plays': [{ orgSlug: '8bit-creative', role: 'CREATOR', joinedAt: '2022-01-01' }],
-    'joker-ki-haveli': [{ orgSlug: '8bit-creative', role: 'CREATOR', joinedAt: '2022-01-01' }],
+    'jokerkihaveli': [{ orgSlug: '8bit-creative', role: 'CREATOR', joinedAt: '2022-01-01' }],
     regaltos: [
       { externalOrg: 'Team 4HM', role: 'PLAYER', joinedAt: '2019-06-01', leftAt: '2019-12-01', note: APPROX },
       { orgSlug: 'soul', teamSlug: 'team-iqoosoul', role: 'PLAYER', joinedAt: '2019-09-01', leftAt: '2022-04-18' },
