@@ -57,22 +57,28 @@ export async function getFeaturedMembers(): Promise<Member[]> {
   return fallback.docs as unknown as Member[]
 }
 
-export async function getFounders() {
+export type FounderSocial = { id?: string | null; platform: string; url: string }
+export type FounderView = {
+  id: string | number
+  name: string
+  alias?: string | null
+  role: string
+  bio?: string | null
+  photo?: { url?: string | null } | number | null
+  member?: { slug?: string | null; avatar?: { url?: string | null } | number | null } | number | null
+  socials?: FounderSocial[] | null
+}
+
+export async function getFounders(): Promise<FounderView[]> {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'founders',
     sort: 'order',
-    depth: 1,
+    // depth 2: the linked member AND that member's avatar (photo fallback).
+    depth: 2,
     limit: 20,
   })
-  return docs as unknown as Array<{
-    id: string | number
-    name: string
-    alias?: string | null
-    role: string
-    bio?: string | null
-    photo?: { url?: string | null } | string | null
-  }>
+  return docs as unknown as FounderView[]
 }
 
 export async function getUpcomingMatches() {

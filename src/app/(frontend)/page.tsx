@@ -10,6 +10,7 @@ import { TrophyWall } from '@/components/site/TrophyWall'
 import { KitShowcase } from '@/components/site/KitShowcase'
 import { OrgsGrid } from '@/components/site/OrgsGrid'
 import { RosterGrid } from '@/components/site/RosterGrid'
+import { FoundersGrid } from '@/components/site/FoundersStrip'
 import { Magnetic } from '@/components/motion/Magnetic'
 import { Reveal } from '@/components/motion/Reveal'
 import { DrawLine } from '@/components/motion/DrawLine'
@@ -20,8 +21,10 @@ import {
   getAllOrgs,
   getFeaturedEvent,
   getFeaturedMembers,
+  getFounders,
   getHomepage,
   getNavigation,
+  getPageIntros,
   getRosterStats,
   getSiteSettings,
   getUpcomingMatches,
@@ -63,7 +66,7 @@ function TeaserHeading({
 }
 
 export default async function HomePage() {
-  const [orgs, members, stats, matches, home, event, site, nav, achievements] = await Promise.all([
+  const [orgs, members, stats, matches, home, event, site, nav, achievements, founders, intros] = await Promise.all([
     getAllOrgs(),
     getFeaturedMembers(),
     getRosterStats(),
@@ -73,6 +76,8 @@ export default async function HomePage() {
     getSiteSettings(),
     getNavigation(),
     getAchievements(),
+    getFounders(),
+    getPageIntros(),
   ])
   const orgNames = orgs.length ? orgs.map((o) => o.shortName ?? o.name) : site.familyOrgs
 
@@ -202,6 +207,21 @@ export default async function HomePage() {
         </Reveal>
         <RosterGrid members={members} />
       </Container>
+
+      {/* FOUNDERS — the people behind the family. */}
+      {founders.length > 0 && (
+        <Container className="pt-28">
+          <Reveal>
+            <TeaserHeading
+              kicker={intros.founders.kicker}
+              title={intros.founders.title}
+              href="/about"
+              cta="Our story"
+            />
+          </Reveal>
+          <FoundersGrid founders={founders} />
+        </Container>
+      )}
 
       {/* CLOSING CTA */}
       <Container className="pt-28">

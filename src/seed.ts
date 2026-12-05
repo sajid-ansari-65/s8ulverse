@@ -589,22 +589,47 @@ const run = async () => {
   void iqooLogo
 
   // ── Founders (createIfAbsent by slug) ───────────────────
+  // `member` links the card to their profile (and reuses its avatar when the
+  // founder has no photo of their own).
+  const founderDir = path.join(process.cwd(), 'seed-assets', 'founders')
   const founders = [
-    { slug: 'animesh-agarwal', name: 'Animesh Agarwal', alias: '8Bit Thug', order: 1,
-      role: 'Founder & CEO, 8Bit Creatives',
-      bio: 'Founder and CEO of 8Bit Creatives and S8UL — entrepreneur, ex-pro and a pioneer of the esports business in India. Named Esports Personality of the Year at Esports Awards 2025.' },
-    { slug: 'naman-mathur', name: 'Naman Mathur', alias: 'MortaL', order: 2,
+    { slug: 'animesh-agarwal', name: 'Animesh Agarwal', alias: '8Bit Thug', order: 1, memberSlug: 'thug',
+      role: 'Founder & CEO, 8Bit Creatives and S8UL',
+      bio: 'Animesh founded 8Bit in 2018 and went on to build 8Bit Creatives and S8UL, the content and esports group behind Team SouL. An ex-pro turned entrepreneur, he also makes gaming and lifestyle content as 8bit Thug, and was named Esports Personality of the Year at the Esports Awards 2025.',
+      socials: [
+        { platform: 'X', url: 'https://x.com/8bit_thug' },
+        { platform: 'INSTAGRAM', url: 'https://www.instagram.com/8bit_thug' },
+        { platform: 'LINKEDIN', url: 'https://www.linkedin.com/in/8bitthug/' },
+        { platform: 'YOUTUBE', url: 'https://www.youtube.com/@8bitThug' },
+      ] },
+    { slug: 'naman-mathur', name: 'Naman Mathur', alias: 'MortaL', order: 2, memberSlug: 'mortal',
       role: 'Founder, Team SouL · Co-founder, S8UL',
-      bio: 'The face of Indian esports and a four-time Esports Awards nominee — founder of Team SouL and a driving force behind S8UL’s rise.' },
-    { slug: 'lokesh-jain', name: 'Lokesh Jain', alias: 'Goldy', order: 3,
-      role: 'Co-founder, 8Bit Creatives & S8UL',
-      bio: 'A co-founder with a business background, instrumental in nurturing talent and growing Indian esports.' },
+      bio: 'Known to millions as MortaL, Naman founded Team SouL in 2018 and became one of the most recognised faces in Indian esports. As a co-founder of S8UL he helps set the group’s direction, and he is the only Indian esports athlete with four Esports Awards nominations.',
+      socials: [
+        { platform: 'INSTAGRAM', url: 'https://www.instagram.com/ig_mortal' },
+        { platform: 'LINKEDIN', url: 'https://www.linkedin.com/in/naman-mathur-b044b7249/' },
+        { platform: 'YOUTUBE', url: 'https://www.youtube.com/@mortalyt' },
+      ] },
+    { slug: 'lokesh-jain', name: 'Lokesh Jain', alias: 'Goldy', order: 3, photo: 'goldy.jpg',
+      role: 'Co-founder, 8Bit Creatives and S8UL',
+      bio: 'Lokesh, better known as Goldy, co-founded 8Bit Creatives and S8UL. Delhi-born and business-trained in Hong Kong, he runs the operating side that helped both companies scale, and still streams and plays whenever he gets the chance.',
+      socials: [
+        { platform: 'X', url: 'https://x.com/8bit__goldy' },
+        { platform: 'INSTAGRAM', url: 'https://www.instagram.com/8bit_goldy' },
+        { platform: 'YOUTUBE', url: 'https://www.youtube.com/@8bitGoldygg' },
+      ] },
     { slug: 'sumit-sovasaria', name: 'Sumit Sovasaria', order: 4,
       role: 'Co-founder, S8UL',
-      bio: 'A co-founder and industrialist whose experience scaling businesses guides S8UL’s next phase of growth.' },
+      bio: 'An industrialist from Guwahati and a long-time follower of the esports scene, Sumit brings years of experience in scaling businesses to S8UL’s next phase of growth.',
+      socials: [{ platform: 'INSTAGRAM', url: 'https://www.instagram.com/s8ul_sumit' }] },
   ]
-  for (const f of founders) {
-    await createIfAbsent(payload, 'founders', { slug: { equals: f.slug } }, f)
+  for (const { memberSlug, photo, ...f } of founders as Array<(typeof founders)[number] & { memberSlug?: string; photo?: string }>) {
+    const photoId = photo ? await uploadOnce(payload, path.join(founderDir, photo), `${f.name} portrait`) : undefined
+    await createIfAbsent(payload, 'founders', { slug: { equals: f.slug } }, {
+      ...f,
+      ...(memberSlug && memberBySlug[memberSlug] ? { member: memberBySlug[memberSlug] } : {}),
+      ...(photoId ? { photo: photoId } : {}),
+    })
   }
 
   // ── EWC 2026 fixtures (disposable → reset) ──────────────
