@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { publicRead, contributorUp, editorUp } from '@/lib/access'
 import { cleanupMemberRefs } from '@/lib/integrity'
+import { DNS_LABEL, RESERVED_SUBDOMAINS } from '@/lib/urls'
 
 // The central entity — players, creators, coaches, owners. Fields are grouped
 // into admin tabs (Profile / Social presence / Career / SEO). Tabs are
@@ -48,7 +49,26 @@ export const Members: CollectionConfig = {
                 { name: 'realName', type: 'text', admin: { width: '50%' } },
               ],
             },
-            { name: 'slug', type: 'text', required: true, unique: true, index: true },
+            {
+              name: 'slug',
+              type: 'text',
+              required: true,
+              unique: true,
+              index: true,
+              admin: {
+                description:
+                  'Profile address: "mortal" → mortal.<domain> (or /players/mortal). Lowercase letters, numbers and hyphens.',
+              },
+              // The slug doubles as the player's subdomain, so it must be a valid
+              // DNS label and must not claim an infrastructure name.
+              validate: (value: string | null | undefined) => {
+                if (!value) return 'A slug is required.'
+                if (!DNS_LABEL.test(value))
+                  return 'Use lowercase letters, numbers and single hyphens only (max 63 characters, no hyphen at either end).'
+                if (RESERVED_SUBDOMAINS.has(value)) return `"${value}" is reserved for the site. Pick another slug.`
+                return true
+              },
+            },
             {
               type: 'row',
               fields: [

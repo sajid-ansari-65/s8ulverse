@@ -6,6 +6,7 @@ import { Initial, Pill } from '@/components/ui'
 import { formatNumber } from '@/lib/format'
 import { ROLE_LABELS } from '@/lib/labels'
 import { asOrg, mediaUrl, orgKit, type Member } from '@/lib/types'
+import { playerHref } from '@/lib/urls'
 
 // Roster card grid — shared by the homepage teaser and the full /players page.
 export function RosterGrid({ members }: { members: Member[] }) {
@@ -26,7 +27,7 @@ export function RosterGrid({ members }: { members: Member[] }) {
         const top = m.socials?.[0]
         return (
           <Reveal key={m.id} delay={(i % 4) * 0.06}>
-            <Link href={`/players/${m.slug}`} className="group block h-full">
+            <Link href={playerHref(m.slug)} className="group block h-full">
               <TiltCard
                 accent={accent}
                 className="h-full overflow-hidden rounded-2xl border border-line bg-raise/50"

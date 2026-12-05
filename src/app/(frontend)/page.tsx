@@ -26,10 +26,10 @@ import {
   getSiteSettings,
   getUpcomingMatches,
 } from '@/lib/data'
+import { playerUrl, siteUrl } from '@/lib/urls'
 
 export const revalidate = 3600
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
 // Section heading with a "view all" link — used for the homepage teasers that
 // point into the dedicated pages.
@@ -120,7 +120,7 @@ export default async function HomePage() {
               itemListElement: members.map((m, i) => ({
                 '@type': 'ListItem',
                 position: i + 1,
-                url: `${siteUrl}/players/${m.slug}`,
+                url: playerUrl(m.slug),
                 name: m.ign,
               })),
             },

@@ -8,6 +8,7 @@ import { formatStints } from '@/lib/format'
 import { ROLE_LABELS } from '@/lib/labels'
 import { splitHonours } from '@/lib/roster'
 import { asTeam, mediaUrl, type Achievement, type RosterMember } from '@/lib/types'
+import { playerHref } from '@/lib/urls'
 
 // The heart of asks 4 & 5 — an org's full roster from day one to now. Receives the
 // already-grouped players/staff from the page (G owns groupRoster) + the honour map
@@ -31,7 +32,7 @@ function HeroCard({ rm, accent, map }: { rm: RosterMember; accent: string; map: 
   const team = asTeam(rm.team ?? null)
   const { team: teamHonours, individual } = honoursFor(rm, map)
   return (
-    <Link href={`/players/${m.slug}`} className="group block h-full">
+    <Link href={playerHref(m.slug)} className="group block h-full">
       <TiltCard
         accent={accent}
         className="h-full overflow-hidden rounded-2xl border border-line bg-raise/50"
@@ -86,7 +87,7 @@ function CompactCard({ rm, accent, map }: { rm: RosterMember; accent: string; ma
   const { team: teamHonours, individual } = honoursFor(rm, map)
   const former = !rm.isCurrent
   return (
-    <Link href={`/players/${m.slug}`} className="group block h-full">
+    <Link href={playerHref(m.slug)} className="group block h-full">
       <TiltCard
         accent={accent}
         className={cx(

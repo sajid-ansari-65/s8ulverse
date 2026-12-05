@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Initial, Pill } from '@/components/ui'
 import { PLACEMENT_LABELS } from '@/lib/labels'
 import { mediaUrl, resolveMany, type Achievement, type Member } from '@/lib/types'
+import { playerHref } from '@/lib/urls'
 
 // Shared honour/placement badges (I2) — defined once so OrgHonours, the legacy
 // roster cards, and the player page all read consistently.
@@ -71,7 +72,7 @@ export function WinnerAvatars({
           return (
             <Link
               key={m.id}
-              href={`/players/${m.slug}`}
+              href={playerHref(m.slug)}
               title={m.ign}
               className="relative h-8 w-8 overflow-hidden rounded-full ring-2 ring-ink transition-transform hover:z-10 hover:scale-110"
             >

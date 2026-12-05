@@ -43,11 +43,12 @@ const dirname = path.dirname(filename)
 const isProd = process.env.NODE_ENV === 'production'
 const isMigrating = process.argv.some((a) => a.includes('migrate'))
 const useDirect = !isProd || isMigrating
-const connectionString =
-  (useDirect ? process.env.DIRECT_URL : process.env.DATABASE_URL) ||
-  process.env.DATABASE_URL ||
-  process.env.DIRECT_URL ||
-  ''
+// POSTGRES_URL / POSTGRES_URL_NON_POOLING are the names the Supabase/Neon
+// integrations from the Vercel Marketplace inject, so a freshly connected
+// database works without renaming variables.
+const pooledURL = process.env.DATABASE_URL || process.env.POSTGRES_URL
+const directURL = process.env.DIRECT_URL || process.env.POSTGRES_URL_NON_POOLING
+const connectionString = (useDirect ? directURL : pooledURL) || pooledURL || directURL || ''
 
 // Public origin — used to pin CORS/CSRF (so the auth-cookie API can't be driven
 // from another origin) and as Payload's serverURL.

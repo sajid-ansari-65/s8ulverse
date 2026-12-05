@@ -1,4 +1,4 @@
-import type { Access, CollectionBeforeChangeHook } from 'payload'
+import type { Access, CollectionBeforeChangeHook, CollectionBeforeDeleteHook } from 'payload'
 
 // ---------------------------------------------------------------------------
 // 4-tier RBAC for S8ULverse.
@@ -43,27 +43,65 @@ export const contributorUp: Access = atLeast('contributor') // any roled account
 export const publicRead: Access = () => true
 
 // ---------------------------------------------------------------------------
-// Privilege-escalation guard for the Users collection.
+// Privilege-escalation guards for the Users collection.
+//   • the very first account on an empty database becomes the owner
 //   • only an owner may create/modify an account whose role is admin or owner
+//   • only an owner may edit or delete an EXISTING admin/owner account, so an
+//     admin can't demote, re-password or remove the owner and take over
 //   • nobody may change their OWN role (blocks self-escalation outright)
-// Runs as a beforeChange hook so it covers create + update via REST, GraphQL,
-// and the admin UI alike. Local-API seeds bypass access/hooks by default.
+//   • an owner can't delete their own account (no lock-out)
+// Hooks cover REST, GraphQL and the admin UI alike. Checks that need an acting
+// user only run when one is signed in: Payload's own unauthenticated flows
+// (first-register, forgot/reset password) are already gated by access rules.
 // ---------------------------------------------------------------------------
-export const guardUserRole: CollectionBeforeChangeHook = ({ data, req, originalDoc, operation }) => {
+
+const isPrivileged = (role: Role | null | undefined) => role === 'owner' || role === 'admin'
+
+export const guardUserRole: CollectionBeforeChangeHook = async ({
+  data,
+  req,
+  originalDoc,
+  operation,
+}) => {
   const actor = req.user as Actor
+
+  // Payload only offers "create first user" while the users table is empty.
+  // Whoever completes it owns the site; otherwise a fresh database has no one
+  // who can grant admin or owner.
+  if (operation === 'create' && !actor) {
+    const { totalDocs } = await req.payload.count({ collection: 'users', req })
+    if (totalDocs === 0) return { ...data, role: 'owner' }
+  }
+
   const nextRole = data?.role as Role | undefined
   const prevRole = originalDoc?.role as Role | undefined
 
-  const grantsPrivileged = nextRole === 'owner' || nextRole === 'admin'
-  if (grantsPrivileged && actor?.role !== 'owner') {
+  if (isPrivileged(nextRole) && actor?.role !== 'owner') {
     throw new Error('Only an owner can grant the admin or owner role.')
   }
 
   const editingSelf =
     operation === 'update' && actor?.id != null && actor.id === originalDoc?.id
+
+  if (operation === 'update' && actor && !editingSelf && isPrivileged(prevRole) && actor.role !== 'owner') {
+    throw new Error('Only an owner can change an admin or owner account.')
+  }
+
   if (editingSelf && nextRole && nextRole !== prevRole) {
     throw new Error('You cannot change your own role.')
   }
 
   return data
+}
+
+export const guardUserDelete: CollectionBeforeDeleteHook = async ({ req, id }) => {
+  const actor = req.user as Actor
+  if (!actor) return
+  if (actor.id === id && actor.role === 'owner') {
+    throw new Error('An owner cannot delete their own account.')
+  }
+  const target = await req.payload.findByID({ collection: 'users', id, depth: 0, req })
+  if (isPrivileged((target as { role?: Role | null }).role) && actor.role !== 'owner') {
+    throw new Error('Only an owner can delete an admin or owner account.')
+  }
 }

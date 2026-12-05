@@ -11,11 +11,11 @@ import { Container, Initial, Pill } from '@/components/ui'
 import { getAllOrgSlugs, getOrgAchievements, getOrgBySlug, getOrgRoster } from '@/lib/data'
 import { groupRoster, memberHonourMap, splitHonours } from '@/lib/roster'
 import { kitVars, mediaUrl, orgKit } from '@/lib/types'
+import { playerHref, playerUrl, siteUrl } from '@/lib/urls'
 
 export const revalidate = 3600
 export const dynamicParams = true
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
 export async function generateStaticParams() {
   const slugs = await getAllOrgSlugs()
@@ -97,7 +97,7 @@ export default async function OrgPage({ params }: { params: Promise<{ slug: stri
               member: [...current, ...alumni].map((p) => ({
                 '@type': 'Person',
                 name: p.member.ign,
-                url: `${siteUrl}/players/${p.member.slug}`,
+                url: playerUrl(p.member.slug),
               })),
             },
             {
@@ -241,7 +241,7 @@ export default async function OrgPage({ params }: { params: Promise<{ slug: stri
               <span key={o.member.id}>
                 {i > 0 && ' · '}
                 <Link
-                  href={`/players/${o.member.slug}`}
+                  href={playerHref(o.member.slug)}
                   className="text-bone-dim transition-colors hover:text-accent"
                 >
                   {o.member.ign}

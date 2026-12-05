@@ -14,11 +14,10 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { getAllMemberSlugs, getMemberBySlug, getMemberTenures, getYouTubeChannels } from '@/lib/data'
 import { formatDate } from '@/lib/format'
 import { asOrg, kitVars, mediaUrl, orgKit } from '@/lib/types'
+import { playerUrl, siteHref, siteUrl } from '@/lib/urls'
 
 export const revalidate = 3600
 export const dynamicParams = true
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
 export async function generateStaticParams() {
   const slugs = await getAllMemberSlugs()
@@ -51,12 +50,13 @@ export async function generateMetadata({
     keywords: [member.ign, member.realName, org?.name, member.role, member.position, 'S8ULverse']
       .filter(Boolean)
       .join(', '),
-    alternates: { canonical: `/players/${member.slug}` },
+    // Absolute: with subdomains on, the profile lives on its own host.
+    alternates: { canonical: playerUrl(member.slug) },
     openGraph: {
       title,
       description,
       type: 'profile',
-      url: `/players/${member.slug}`,
+      url: playerUrl(member.slug),
     },
     twitter: {
       card: 'summary_large_image',
@@ -135,14 +135,14 @@ export default async function PlayerPage({
           '@graph': [
             {
               '@type': 'Person',
-              '@id': `${siteUrl}/players/${member.slug}#person`,
+              '@id': `${playerUrl(member.slug)}#person`,
               name: member.realName ?? member.ign,
               alternateName: member.ign,
               description: member.bio ?? undefined,
               jobTitle: [member.role, member.position].filter(Boolean).join(' · ') || undefined,
               memberOf: org ? { '@type': 'SportsOrganization', name: org.name } : undefined,
               nationality: member.country ?? undefined,
-              url: `${siteUrl}/players/${member.slug}`,
+              url: playerUrl(member.slug),
               image: avatar ?? undefined,
               sameAs: (member.socials ?? []).map((s) => s.url),
             },
@@ -155,7 +155,7 @@ export default async function PlayerPage({
                   '@type': 'ListItem',
                   position: 3,
                   name: member.ign,
-                  item: `${siteUrl}/players/${member.slug}`,
+                  item: playerUrl(member.slug),
                 },
               ],
             },
@@ -238,7 +238,7 @@ export default async function PlayerPage({
 
       <Container className="pt-16">
         <Link
-          href="/"
+          href={siteHref('/players')}
           className="font-mono text-[11px] uppercase tracking-[0.2em] text-faint transition-colors hover:text-bone"
         >
           ← Back to roster

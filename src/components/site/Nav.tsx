@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 import type { NavLink } from '@/lib/data'
+import { siteHref } from '@/lib/urls'
 
 // Falls back to these when the Navigation global is empty, so the header is
 // never link-less even before it's filled in /admin.
@@ -48,7 +49,7 @@ export function SiteNav({ links, wordmark }: { links?: NavLink[]; wordmark?: str
       }`}
     >
       <div className="mx-auto flex h-16 w-full max-w-[1500px] items-center justify-between px-5 sm:px-8">
-        <Link href="/" className="group flex items-center gap-2">
+        <Link href={siteHref('/')} className="group flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/s8ul-logo-nav.webp"
@@ -69,7 +70,7 @@ export function SiteNav({ links, wordmark }: { links?: NavLink[]; wordmark?: str
             return (
               <Link
                 key={item.href + item.label}
-                href={item.href}
+                href={siteHref(item.href)}
                 target={isExternal(item.href) ? '_blank' : undefined}
                 rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}
                 className={`relative transition-colors hover:text-bone ${
@@ -127,7 +128,7 @@ export function SiteNav({ links, wordmark }: { links?: NavLink[]; wordmark?: str
             return (
               <Link
                 key={item.href + item.label}
-                href={item.href}
+                href={siteHref(item.href)}
                 target={isExternal(item.href) ? '_blank' : undefined}
                 rel={isExternal(item.href) ? 'noopener noreferrer' : undefined}
                 className={`flex items-center gap-2 border-b border-line/60 py-4 transition-colors ${

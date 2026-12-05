@@ -13,7 +13,11 @@ const apply = process.argv.includes('--apply')
 
 const run = async () => {
   const pool = new Pool({
-    connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL,
+    connectionString:
+      process.env.DIRECT_URL ||
+      process.env.POSTGRES_URL_NON_POOLING ||
+      process.env.DATABASE_URL ||
+      process.env.POSTGRES_URL,
     max: 2,
   })
 

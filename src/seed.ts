@@ -1,5 +1,6 @@
 import 'dotenv/config'
 
+import fs from 'fs'
 import path from 'path'
 
 import { getPayload, type CollectionSlug, type Payload } from 'payload'
@@ -52,7 +53,13 @@ async function reset(payload: Payload, collection: CollectionSlug) {
 }
 
 // Upload an image into Media once (keyed by alt text), returning its id.
+// A missing file is skipped (undefined): profiles render fine without a photo,
+// so absent seed assets must not abort the whole seed.
 async function uploadOnce(payload: Payload, filePath: string, alt: string) {
+  if (!fs.existsSync(filePath)) {
+    payload.logger.warn(`seed: image not found, skipping ${path.relative(process.cwd(), filePath)}`)
+    return undefined
+  }
   const existing = await payload.find({
     collection: 'media',
     where: { alt: { equals: alt } },
@@ -197,7 +204,7 @@ const run = async () => {
   // Current roster + creators (rich profiles) …
   const members: MemberSeed[] = [
     // — Founders / creators —
-    { slug: '8bit-thug', ign: '8bit Thug', realName: 'Animesh Agarwal', role: 'OWNER', orgSlug: 's8ul',
+    { slug: 'thug', ign: '8bit Thug', realName: 'Animesh Agarwal', role: 'OWNER', orgSlug: 's8ul',
       bio: 'Founder & CEO of 8Bit Creatives and S8UL — entrepreneur, ex-pro and Monster Energy athlete.',
       socials: [{ platform: 'YOUTUBE', handle: '8bitThug', url: 'https://youtube.com/@8bitThug', followers: 1100000 }] },
     { slug: 'mortal', ign: 'MortaL', realName: 'Naman Sandeep Mathur', role: 'CREATOR', orgSlug: 's8ul',
@@ -344,7 +351,7 @@ const run = async () => {
   const allMembers = [...members, ...alumni, ...eightbitRoster]
 
   // Hand-picked homepage lineup.
-  const FEATURED = new Set(['mortal', '8bit-thug', 'payal-gaming', 'snax', 'nakul', 'legit', 'rvk', 'skrossi'])
+  const FEATURED = new Set(['mortal', 'thug', 'payal-gaming', 'snax', 'nakul', 'legit', 'rvk', 'skrossi'])
 
   const POSITION: Record<string, string> = {
     nakul: 'IGL', goblin: 'Fragger', legit: 'Fragger', jokerr: 'Assaulter', thunder: 'Support',
@@ -361,7 +368,7 @@ const run = async () => {
       { platform: 'INSTAGRAM', handle: 'ig_mortal', url: 'https://instagram.com/ig_mortal', followers: 4000000 },
       { platform: 'TWITTER', handle: 'ig_mortal', url: 'https://twitter.com/ig_mortal', followers: 900000 },
     ],
-    '8bit-thug': [{ platform: 'INSTAGRAM', handle: '8bit_thug', url: 'https://instagram.com/8bit_thug', followers: 1200000 }],
+    'thug': [{ platform: 'INSTAGRAM', handle: '8bit_thug', url: 'https://instagram.com/8bit_thug', followers: 1200000 }],
     'payal-gaming': [{ platform: 'INSTAGRAM', handle: 'payalgamingg', url: 'https://instagram.com/payalgamingg', followers: 2500000 }],
     skrossi: [{ platform: 'TWITTER', handle: 'SkRossi24', url: 'https://twitter.com/SkRossi24', followers: 400000 }],
     nakul: [{ platform: 'INSTAGRAM', handle: 'nakul.bgmi', url: 'https://instagram.com/nakul.bgmi', followers: 700000 }],
@@ -402,7 +409,7 @@ const run = async () => {
   // (MortaL: SouL founder → S8UL owner; ReGaLToS: SouL player → 8Bit Creative).
   const APPROX = 'Approximate dates — verify on Liquipedia.'
   const TENURES: Record<string, Stint[]> = {
-    '8bit-thug': [
+    'thug': [
       { orgSlug: '8bit', role: 'OWNER', joinedAt: '2018-01-01', leftAt: '2021-07-01', isFounding: true, note: APPROX },
       { orgSlug: 's8ul', role: 'OWNER', joinedAt: '2022-01-01', isFounding: true },
     ],
@@ -856,7 +863,7 @@ const run = async () => {
       type: 'Team', orgSlug: 's8ul',
       description: 'The only Indian organisation at the 2025 Esports World Cup, fielding teams across eight titles.' },
     { slug: 'personality-2025', year: '2025', title: 'Esports Personality of the Year', category: 'Awards', sortKey: 202505,
-      type: 'Individual', orgSlug: 's8ul', memberSlugs: ['8bit-thug'],
+      type: 'Individual', orgSlug: 's8ul', memberSlugs: ['thug'],
       description: 'Co-founder Animesh “8bit Thug” Agarwal wins Esports Personality of the Year at Esports Awards 2025.' },
     { slug: 'content-group-4x', year: '2025', title: '4× Content Group of the Year', category: 'Awards', sortKey: 202504,
       type: 'Team', orgSlug: 's8ul',

@@ -1,13 +1,14 @@
 import type { CollectionConfig } from 'payload'
-import { adminUp, guardUserRole, isAtLeast } from '@/lib/access'
+import { adminUp, guardUserDelete, guardUserRole, isAtLeast } from '@/lib/access'
 
 // Admin/editor accounts. Replaces the old Prisma AdminUser + Auth.js — Payload
 // handles auth, password hashing, and sessions out of the box.
 //
 // Access: only owner/admin manage accounts; a user may always read + update
 // their own record (e.g. change their password). The `guardUserRole` hook stops
-// privilege escalation — granting admin/owner needs an owner, and nobody can
-// change their own role.
+// privilege escalation: granting admin/owner needs an owner, only an owner can
+// touch an existing admin/owner account, nobody can change their own role, and
+// the first account on an empty database becomes the owner.
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
@@ -29,6 +30,7 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeChange: [guardUserRole],
+    beforeDelete: [guardUserDelete],
   },
   fields: [
     {

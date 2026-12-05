@@ -281,6 +281,9 @@ export interface Member {
   featured?: boolean | null;
   ign: string;
   realName?: string | null;
+  /**
+   * Profile address: "mortal" → mortal.<domain> (or /players/mortal). Lowercase letters, numbers and hyphens.
+   */
   slug: string;
   /**
    * Current/primary role. Role per stint lives on each Tenure.

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { getAllMemberSlugs, getAllOrgSlugs, getAllPageSlugs } from '@/lib/data'
+import { playerUrl } from '@/lib/urls'
 
 const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
@@ -25,8 +26,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       priority: 0.7,
     })),
+    // Absolute per-player URL: the subdomain when subdomains are on. Search
+    // Console accepts these cross-host entries under a Domain property, which
+    // covers every subdomain.
     ...memberSlugs.map((slug) => ({
-      url: `${base}/players/${slug}`,
+      url: playerUrl(slug),
       lastModified: now,
       priority: 0.7,
     })),

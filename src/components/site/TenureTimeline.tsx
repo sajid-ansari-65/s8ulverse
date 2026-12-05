@@ -5,6 +5,7 @@ import { Pill } from '@/components/ui'
 import { formatTenureRange } from '@/lib/format'
 import { ROLE_LABELS } from '@/lib/labels'
 import { asOrg, asTeam, orgKit, type Tenure } from '@/lib/types'
+import { siteHref } from '@/lib/urls'
 
 // Factual per-org stint history (entry → exit), oldest → newest — the multi-org
 // career. A single player who passed through more than one org (e.g. 8Bit → SouL)
@@ -49,7 +50,7 @@ export function TenureTimeline({ tenures, bare = false }: { tenures: Tenure[]; b
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {org ? (
                           <Link
-                            href={`/orgs/${org.slug}`}
+                            href={siteHref(`/orgs/${org.slug}`)}
                             className="text-lg font-semibold text-bone transition-colors hover:text-accent"
                           >
                             {org.name}
