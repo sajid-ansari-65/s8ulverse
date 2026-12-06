@@ -618,7 +618,7 @@ const run = async () => {
         { platform: 'INSTAGRAM', url: 'https://www.instagram.com/8bit_goldy' },
         { platform: 'YOUTUBE', url: 'https://www.youtube.com/@8bitGoldygg' },
       ] },
-    { slug: 'sumit-sovasaria', name: 'Sumit Sovasaria', order: 4,
+    { slug: 'sumit-sovasaria', name: 'Sumit Sovasaria', order: 4, photo: 'sumit.jpg',
       role: 'Co-founder, S8UL',
       bio: 'An industrialist from Guwahati and a long-time follower of the esports scene, Sumit brings years of experience in scaling businesses to S8UL’s next phase of growth.',
       socials: [{ platform: 'INSTAGRAM', url: 'https://www.instagram.com/s8ul_sumit' }] },
