@@ -1,6 +1,12 @@
 import Link from 'next/link'
 
-import { editionPrizeTotal, type EditionResult, type EventEdition } from '@/lib/data'
+import {
+  editionPrizeTotal,
+  editionTopEights,
+  type EditionResult,
+  type EventEdition,
+} from '@/lib/data'
+import { SHOW_MONEY } from '@/lib/display'
 import { formatDayRange, formatUsd } from '@/lib/format'
 import { playerHref } from '@/lib/urls'
 
@@ -55,7 +61,7 @@ export function bestResult(e: EventEdition): (EditionResult & { headline: string
 
 export function ResultsTable({ results }: { results: EditionResult[] }) {
   if (!results.length) return null
-  const anyPrize = results.some((r) => r.prizeUsd != null)
+  const anyPrize = SHOW_MONEY && results.some((r) => r.prizeUsd != null)
   const anyPoints = results.some((r) => r.points != null)
   return (
     <div className="overflow-x-auto rounded-2xl border border-line">
@@ -169,7 +175,11 @@ export function EditionRow({
 
       <dl className="grid grid-cols-3 gap-4 border-t border-line pt-5 lg:grid-cols-1 lg:gap-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1">
         <RowStat label="Club points" value={e.clubPoints != null ? String(e.clubPoints) : '–'} />
-        <RowStat label="Prize money won" value={prize != null ? formatUsd(prize) : '–'} />
+        {SHOW_MONEY ? (
+          <RowStat label="Prize money won" value={prize != null ? formatUsd(prize) : '–'} />
+        ) : (
+          <RowStat label="Top-8 finishes" value={String(editionTopEights(e))} />
+        )}
         <RowStat
           label="Games in the line-up"
           value={e.lineup.length ? String(e.lineup.length) : '–'}

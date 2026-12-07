@@ -9,11 +9,13 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { Container } from '@/components/ui'
 import {
   editionPrizeTotal,
+  editionTopEights,
   getEventEditionByYear,
   getEventEditions,
   getPageIntros,
   getSiteSettings,
 } from '@/lib/data'
+import { SHOW_MONEY } from '@/lib/display'
 import { formatDayRange, formatUsd } from '@/lib/format'
 import { siteUrl } from '@/lib/urls'
 
@@ -55,7 +57,8 @@ export default async function EwcEditionPage({ params }: Params) {
   if (!e) notFound()
 
   const best = bestResult(e)
-  const prize = editionPrizeTotal(e)
+  const prize = SHOW_MONEY ? editionPrizeTotal(e) : null
+  const topEights = editionTopEights(e)
   const idx = all.findIndex((x) => x.year === e.year)
   const newer = idx > 0 ? all[idx - 1] : null
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null
@@ -63,10 +66,11 @@ export default async function EwcEditionPage({ params }: Params) {
   const showCountdown = e.status === 'upcoming' && new Date(e.startDate).getTime() > Date.now()
   const archiveName = `${intros.ewc.title} archive`
 
+  // "Where" leads on its own row; after it, an odd last fact spans both columns.
   const facts: Array<{ label: string; value: string }> = [
-    { label: 'Dates', value: formatDayRange(e.startDate, e.endDate) },
     { label: 'Where', value: where },
-    ...(e.prizePool ? [{ label: 'Event prize pool', value: e.prizePool }] : []),
+    { label: 'Dates', value: formatDayRange(e.startDate, e.endDate) },
+    ...(SHOW_MONEY && e.prizePool ? [{ label: 'Event prize pool', value: e.prizePool }] : []),
     {
       label: 'Club Program',
       value: e.clubProgram ? (e.clubProgramNote ?? 'Selected') : 'Not in the program',
@@ -147,8 +151,15 @@ export default async function EwcEditionPage({ params }: Params) {
             </div>
 
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-2xl border border-line bg-raise/40 p-6">
-              {facts.map((f) => (
-                <div key={f.label} className={f.label === 'Where' ? 'col-span-2' : undefined}>
+              {facts.map((f, i) => (
+                <div
+                  key={f.label}
+                  className={
+                    i === 0 || (i === facts.length - 1 && (facts.length - 1) % 2 === 1)
+                      ? 'col-span-2'
+                      : undefined
+                  }
+                >
                   <dt className="text-xs text-faint">{f.label}</dt>
                   <dd className="mt-1 text-bone">{f.value}</dd>
                 </div>
@@ -166,7 +177,7 @@ export default async function EwcEditionPage({ params }: Params) {
 
       <Container className="pb-32">
         {/* KEY NUMBERS */}
-        {(best || e.clubPoints != null || prize != null) && (
+        {(best || e.clubPoints != null || prize != null || !SHOW_MONEY) && (
           <Reveal>
             <dl className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
               {best && (
@@ -191,6 +202,14 @@ export default async function EwcEditionPage({ params }: Params) {
                   <dt className="text-sm text-bone-dim">Prize money won by our players</dt>
                   <dd className="display mt-2 text-4xl tabular-nums text-bone sm:text-5xl">
                     {formatUsd(prize)}
+                  </dd>
+                </div>
+              )}
+              {!SHOW_MONEY && (
+                <div className="bg-ink p-6 sm:p-8">
+                  <dt className="text-sm text-bone-dim">Top-8 finishes</dt>
+                  <dd className="display mt-2 text-4xl tabular-nums text-bone sm:text-5xl">
+                    {topEights}
                   </dd>
                 </div>
               )}

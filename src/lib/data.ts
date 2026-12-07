@@ -233,6 +233,11 @@ export async function getEventEditionByYear(year: number): Promise<EventEdition 
   return docs[0] ? toEdition(docs[0] as unknown as RawEdition) : null
 }
 
+/** How many results reached the top 8 (a rank of 8 or better). */
+export function editionTopEights(e: EventEdition): number {
+  return e.results.filter((r) => r.rank != null && r.rank <= 8).length
+}
+
 /** The prize money a single edition's results add up to (null when none is recorded). */
 export function editionPrizeTotal(e: EventEdition): number | null {
   const amounts = e.results.map((r) => r.prizeUsd).filter((n): n is number => n != null)
