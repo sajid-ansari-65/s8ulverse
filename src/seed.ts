@@ -622,6 +622,12 @@ const run = async () => {
       role: 'Co-founder, S8UL',
       bio: 'An industrialist from Guwahati and a long-time follower of the esports scene, Sumit brings years of experience in scaling businesses to S8UL’s next phase of growth.',
       socials: [{ platform: 'INSTAGRAM', url: 'https://www.instagram.com/s8ul_sumit' }] },
+    // Not a founder: leadership. The section heading reads "Founders and leadership".
+    // No photo yet (his Instagram picture isn't a portrait), so the card shows his initial.
+    { slug: 'swaraj-chauhan', name: 'Swaraj Chauhan', alias: 'Pochi', order: 5,
+      role: 'Head of Operations, 8Bit Creatives and S8UL Store',
+      bio: 'Swaraj, known across the family as Pochi, runs operations for 8Bit Creatives and the S8UL Store, and is part of the S8UL esports family. He also founded Midnight Circuit and Madclap.',
+      socials: [{ platform: 'INSTAGRAM', url: 'https://www.instagram.com/s8ul_pochi' }] },
   ]
   for (const { memberSlug, photo, ...f } of founders as Array<(typeof founders)[number] & { memberSlug?: string; photo?: string }>) {
     const photoId = photo ? await uploadOnce(payload, path.join(founderDir, photo), `${f.name} portrait`) : undefined

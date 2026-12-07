@@ -70,7 +70,7 @@ export const PageIntros: GlobalConfig = {
           type: 'row',
           fields: [
             { name: 'kicker', type: 'text', defaultValue: 'The architects', admin: { width: '50%' } },
-            { name: 'title', type: 'text', defaultValue: 'Founders', admin: { width: '50%' } },
+            { name: 'title', type: 'text', defaultValue: 'Founders and leadership', admin: { width: '50%' } },
           ],
         },
       ],

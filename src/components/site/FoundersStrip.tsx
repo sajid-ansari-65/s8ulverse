@@ -98,7 +98,10 @@ export function FoundersGrid({ founders }: { founders: FounderView[] }) {
     <Reveal>
       <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
         {founders.map((f) => (
-          <FounderCard key={f.id} f={f} />
+          // An odd card out at the end spans the row, so the grid never ends half-empty.
+          <div key={f.id} className="lg:[&:last-child:nth-child(odd)]:col-span-2">
+            <FounderCard f={f} />
+          </div>
         ))}
       </div>
     </Reveal>
@@ -119,7 +122,7 @@ export function FoundersStrip({
       <Reveal>
         <SectionHeading
           kicker={heading?.kicker ?? 'The architects'}
-          title={heading?.title ?? 'Founders'}
+          title={heading?.title ?? 'Founders and leadership'}
           index="The team"
         />
       </Reveal>
