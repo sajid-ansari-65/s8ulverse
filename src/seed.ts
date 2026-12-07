@@ -252,6 +252,11 @@ const run = async () => {
 
     { slug: 'sid', ign: 'Sid', role: 'MANAGER', orgSlug: 'soul', isActive: true, bio: 'Team manager for Team iQOOSouL.',
       socials: [{ platform: 'YOUTUBE', handle: 'S8ULSID', url: 'https://youtube.com/@S8ULSID', followers: 731000 }] },
+    // Head of Operations, from his public Instagram bio (7 Dec 2026). No tenure:
+    // his start date isn't public. No avatar: his profile picture isn't a portrait.
+    { slug: 'pochi', ign: 'Pochi', realName: 'Swaraj Chauhan', role: 'MANAGER', orgSlug: '8bit-creative', isActive: true,
+      bio: 'Head of Operations at 8Bit Creatives and the S8UL Store, and part of the S8UL esports family. He also founded Midnight Circuit and Madclap.',
+      socials: [{ platform: 'INSTAGRAM', handle: 's8ul_pochi', url: 'https://www.instagram.com/s8ul_pochi', followers: 14000 }] },
   ]
 
   // … 8Bit legacy roster (sourced from Liquipedia). Founder 8bit Thug already
@@ -624,7 +629,7 @@ const run = async () => {
       socials: [{ platform: 'INSTAGRAM', url: 'https://www.instagram.com/s8ul_sumit' }] },
     // Not a founder: leadership. The section heading reads "Founders and leadership".
     // No photo yet (his Instagram picture isn't a portrait), so the card shows his initial.
-    { slug: 'swaraj-chauhan', name: 'Swaraj Chauhan', alias: 'Pochi', order: 5,
+    { slug: 'swaraj-chauhan', name: 'Swaraj Chauhan', alias: 'Pochi', order: 5, memberSlug: 'pochi',
       role: 'Head of Operations, 8Bit Creatives and S8UL Store',
       bio: 'Swaraj, known across the family as Pochi, runs operations for 8Bit Creatives and the S8UL Store, and is part of the S8UL esports family. He also founded Midnight Circuit and Madclap.',
       socials: [{ platform: 'INSTAGRAM', url: 'https://www.instagram.com/s8ul_pochi' }] },
