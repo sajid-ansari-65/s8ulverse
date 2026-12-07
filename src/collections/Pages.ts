@@ -5,7 +5,7 @@ import { publicRead, editorUp } from '@/lib/access'
 
 // Slugs owned by real code routes — an admin Page can't shadow these (the static
 // route wins, so the page would be unreachable). Block them at the source.
-const RESERVED = ['players', 'orgs', 'ewc', 'achievements', 'about', 'admin', 'api']
+const RESERVED = ['players', 'orgs', 'ewc', 'achievements', 'about', 'admin', 'api', 'concepts']
 
 // Free-form pages authored entirely from /admin (e.g. /privacy, /contact).
 // Rendered by the public catch-all route `app/(frontend)/[slug]/page.tsx`.

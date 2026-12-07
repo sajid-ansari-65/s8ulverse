@@ -47,6 +47,19 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },
+  // /concepts is a set of static design pages in public/concepts (a pitch, not
+  // part of the site). Map the folder URLs to their index.html. beforeFiles, so
+  // the [slug] catch-all never sees them.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: '/concepts', destination: '/concepts/index.html' },
+        { source: '/concepts/:design([1-7]-[a-z]+)', destination: '/concepts/:design/index.html' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
+  },
   webpack: (webpackConfig, { webpack, isServer }) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

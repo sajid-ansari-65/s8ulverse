@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>7 homepage designs for the S8UL family | S8ULverse concepts</title>
+<meta name="description" content="Seven complete design directions for the S8ULverse homepage, each with all eight pages of the site.">
+<link rel="icon" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Hanken+Grotesk:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{--ink:#08090c;--raise:#111217;--bone:#ece7dd;--dim:rgba(236,231,221,.64);--line:rgba(236,231,221,.1);--lime:#c2e23f;--blue:#1b6fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--bone);font:400 16px/1.55 'Hanken Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+@media (min-width:768px){.wrap{padding:0 40px}}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0}
+.brand{display:flex;align-items:center;gap:8px}
+.brand img{height:32px;width:auto}
+.brand b{font:400 22px/1 Anton,sans-serif;color:var(--blue);letter-spacing:.01em}
+.demo{font-size:15px;font-weight:500;padding:10px 18px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .15s,background .15s}
+.demo:hover{box-shadow:inset 0 0 0 1px rgba(236,231,221,.36);background:var(--raise)}
+
+.intro{padding:56px 0 48px}
+@media (min-width:768px){.intro{padding:88px 0 64px}}
+h1{margin:0;max-width:14ch;font:400 clamp(48px,8vw,104px)/.92 Anton,sans-serif;text-transform:uppercase;letter-spacing:.005em}
+.lead{margin:28px 0 0;max-width:58ch;font-size:19px;line-height:1.55;color:var(--dim)}
+.note{margin:14px 0 0;font-size:15px;color:var(--dim)}
+
+.grid{display:grid;grid-template-columns:1fr;gap:40px 24px;padding-bottom:96px}
+@media (min-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .lead-card{grid-column:1 / -1}}
+.card{display:block}
+.shot{position:relative;aspect-ratio:16 / 10;border-radius:16px;overflow:hidden;background:var(--raise);box-shadow:0 0 0 1px var(--line);transition:box-shadow .2s,transform .2s}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.card:hover .shot{box-shadow:0 0 0 1px rgba(236,231,221,.4);transform:translateY(-2px)}
+.card:focus-visible{outline:none}
+.card:focus-visible .shot{box-shadow:0 0 0 2px var(--lime)}
+.meta{display:flex;gap:14px;align-items:flex-start;margin-top:18px}
+.no{flex-shrink:0;display:grid;place-items:center;width:32px;height:32px;margin-top:2px;border-radius:50%;background:var(--lime);color:var(--ink);font:400 17px/1 Anton,sans-serif}
+.meta h2{margin:0;font:400 32px/1 Anton,sans-serif;text-transform:uppercase}
+.meta p{margin:8px 0 0;font-size:16px;color:var(--dim)}
+.open{display:inline-block;margin-top:12px;font-size:15px;font-weight:600;color:var(--bone);border-bottom:1px solid rgba(236,231,221,.3);padding-bottom:2px}
+.card:hover .open{border-color:var(--lime)}
+@media (prefers-reduced-motion:reduce){.shot{transition:none}.card:hover .shot{transform:none}}
+
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--dim);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px}
+footer p{margin:0;max-width:72ch}
+footer a{color:var(--bone);border-bottom:1px solid rgba(236,231,221,.3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/" aria-label="S8ULverse live demo"><img src="/s8ul-logo-nav.webp" alt="S8UL" width="400" height="528"><b>VERSE</b></a>
+    <a class="demo" href="/">See the live demo</a>
+  </header>
+
+  <section class="intro">
+    <h1>7 homepage designs, built around 16 titles</h1>
+    <p class="lead">Each design is a complete site with 8 pages: home, players, a player profile, orgs, Team SouL, EWC 2026, honours and about. Open one and click through it like the real thing.</p>
+    <p class="note">Drawn at desktop size, so they read best on a laptop.</p>
+  </section>
+
+  <main class="grid">
+    <a class="card lead-card" href="/concepts/1-broadcast">
+      <div class="shot"><img src="/concepts/assets/thumb-1-broadcast.webp" alt="Design 1, Broadcast: homepage" width="1200" height="750"></div>
+      <div class="meta"><span class="no">1</span><div><h2>Broadcast</h2><p>Match-day TV graphics, with a “new champions” strap and an honours ticker</p><span class="open">Open design 1</span></div></div>
+    </a>
+    <a class="card" href="/concepts/2-bento">
+      <div class="shot"><img src="/concepts/assets/thumb-2-bento.webp" alt="Design 2, Bento: homepage" width="1200" height="750" loading="lazy"></div>
+      <div class="meta"><span class="no">2</span><div><h2>Bento</h2><p>The season at a glance, one tile per story</p><span class="open">Open design 2</span></div></div>
+    </a>
+    <a class="card" href="/concepts/3-poster">
+      <div class="shot"><img src="/concepts/assets/thumb-3-poster.webp" alt="Design 3, Poster: homepage" width="1200" height="750" loading="lazy"></div>
+      <div class="meta"><span class="no">3</span><div><h2>Poster</h2><p>The roster’s own faces fill the giant headline words</p><span class="open">Open design 3</span></div></div>
+    </a>
+    <a class="card" href="/concepts/4-tally">
+      <div class="shot"><img src="/concepts/assets/thumb-4-tally.webp" alt="Design 4, Tally: homepage" width="1200" height="750" loading="lazy"></div>
+      <div class="meta"><span class="no">4</span><div><h2>Tally</h2><p>Light and editorial, with real charts of titles per year</p><span class="open">Open design 4</span></div></div>
+    </a>
+    <a class="card" href="/concepts/5-ledger">
+      <div class="shot"><img src="/concepts/assets/thumb-5-ledger.webp" alt="Design 5, Ledger: homepage" width="1200" height="750" loading="lazy"></div>
+      <div class="meta"><span class="no">5</span><div><h2>Ledger</h2><p>Clean and data-first, everything in tables</p><span class="open">Open design 5</span></div></div>
+    </a>
+    <a class="card" href="/concepts/6-crest">
+      <div class="shot"><img src="/concepts/assets/thumb-6-crest.webp" alt="Design 6, Crest: homepage" width="1200" height="750" loading="lazy"></div>
+      <div class="meta"><span class="no">6</span><div><h2>Crest</h2><p>A 16-sided crest, one side for every title</p><span class="open">Open design 6</span></div></div>
+    </a>
+    <a class="card" href="/concepts/7-victory">
+      <div class="shot"><img src="/concepts/assets/thumb-7-victory.webp" alt="Design 7, Victory: homepage" width="1200" height="750" loading="lazy"></div>
+      <div class="meta"><span class="no">7</span><div><h2>Victory</h2><p>A game-style victory screen with pixel fireworks</p><span class="open">Open design 7</span></div></div>
+    </a>
+  </main>
+
+  <footer>
+    <p>An independent concept for S8ULverse by Mohammad Sajid Ansari, not affiliated with S8UL. Titles come from Liquipedia and 8bit Thug’s post of 6 December 2026.</p>
+    <a href="/">See the live demo</a>
+  </footer>
+</div>
+</body>
+</html>
