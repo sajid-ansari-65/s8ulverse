@@ -18,6 +18,7 @@ import { Achievements } from './collections/Achievements'
 import { Brands } from './collections/Brands'
 import { Founders } from './collections/Founders'
 import { Matches } from './collections/Matches'
+import { EventEditions } from './collections/EventEditions'
 import { Pages } from './collections/Pages'
 import { Navigation } from './globals/Navigation'
 import { SiteSettings } from './globals/SiteSettings'
@@ -121,6 +122,7 @@ export default buildConfig({
     withRevalidate(Members),
     withRevalidate(Tenures),
     withRevalidate(Matches),
+    withRevalidate(EventEditions),
     withRevalidate(Achievements),
     withRevalidate(Brands),
     withRevalidate(Founders),

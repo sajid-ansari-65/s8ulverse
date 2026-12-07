@@ -6,7 +6,11 @@ import { publicRead, editorUp } from '@/lib/access'
 export const FeaturedEvent: GlobalConfig = {
   slug: 'featured-event',
   label: 'Featured Event',
-  admin: { group: 'Settings', description: 'The headline event band (countdown + copy).' },
+  admin: {
+    group: 'Settings',
+    description:
+      'Not shown on the site any more: the EWC pages now come from Content → Event editions. Kept so old values are not lost.',
+  },
   access: { read: publicRead, update: editorUp },
   fields: [
     {

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-import { getAllMemberSlugs, getAllOrgSlugs, getAllPageSlugs } from '@/lib/data'
+import { getAllMemberSlugs, getAllOrgSlugs, getAllPageSlugs, getEventEditions } from '@/lib/data'
 import { playerUrl } from '@/lib/urls'
 
 const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
@@ -8,10 +8,11 @@ const base = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 const STATIC_PATHS = ['/', '/players', '/orgs', '/ewc', '/achievements', '/about']
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [memberSlugs, orgSlugs, pageSlugs] = await Promise.all([
+  const [memberSlugs, orgSlugs, pageSlugs, editions] = await Promise.all([
     getAllMemberSlugs(),
     getAllOrgSlugs(),
     getAllPageSlugs(),
+    getEventEditions(),
   ])
   const now = new Date()
 
@@ -20,6 +21,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}${path === '/' ? '' : path}`,
       lastModified: now,
       priority: path === '/' ? 1 : 0.8,
+    })),
+    ...editions.map((e) => ({
+      url: `${base}/ewc/${e.year}`,
+      lastModified: now,
+      priority: 0.6,
     })),
     ...orgSlugs.map((slug) => ({
       url: `${base}/orgs/${slug}`,

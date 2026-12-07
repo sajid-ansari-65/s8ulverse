@@ -58,3 +58,28 @@ export function formatBrandWindow(start?: string | null, end?: string | null): s
   if (e) return `Until ${e}`
   return null
 }
+
+// ─── Event editions (/ewc) ──────────────────────────────────────────────────
+// Dates are stored as UTC midnights, so read them in UTC to avoid a day shift.
+
+// "6 Jul – 23 Aug 2026" (same year) | "28 Dec 2026 – 3 Jan 2027"
+export function formatDayRange(start?: string | null, end?: string | null): string {
+  if (!start) return ''
+  const s = new Date(start)
+  if (isNaN(s.getTime())) return ''
+  const day = (d: Date, withYear: boolean) =>
+    d.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      ...(withYear ? { year: 'numeric' } : {}),
+      timeZone: 'UTC',
+    })
+  const e = end ? new Date(end) : null
+  if (!e || isNaN(e.getTime())) return day(s, true)
+  return `${day(s, s.getUTCFullYear() !== e.getUTCFullYear())} – ${day(e, true)}`
+}
+
+// "$148,000"
+export function formatUsd(n: number): string {
+  return `$${Math.round(n).toLocaleString('en-US')}`
+}

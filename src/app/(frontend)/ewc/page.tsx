@@ -1,35 +1,65 @@
 import type { Metadata } from 'next'
 
-import { EwcSection } from '@/components/site/EwcSection'
+import { Reveal } from '@/components/motion/Reveal'
 import { PageHero } from '@/components/site/PageHero'
-import { getFeaturedEvent, getPageIntros, getUpcomingMatches } from '@/lib/data'
+import { EditionRow } from '@/components/site/EwcEdition'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { Container } from '@/components/ui'
+import { getEventEditions, getPageIntros } from '@/lib/data'
+import { siteUrl } from '@/lib/urls'
 
 export const revalidate = 3600
 
-export const metadata: Metadata = {
-  title: 'EWC 2026',
-  description:
-    'The road to the Esports World Cup 2026 — live countdown and the S8UL-family match schedule.',
-  alternates: { canonical: '/ewc' },
+export async function generateMetadata(): Promise<Metadata> {
+  const intros = await getPageIntros()
+  return {
+    title: `${intros.ewc.title} archive`,
+    description: intros.ewc.subtitle,
+    alternates: { canonical: '/ewc' },
+  }
 }
 
-export default async function EwcPage() {
-  const [matches, event, intros] = await Promise.all([
-    getUpcomingMatches(),
-    getFeaturedEvent(),
-    getPageIntros(),
-  ])
+export default async function EwcArchivePage() {
+  const [editions, intros] = await Promise.all([getEventEditions(), getPageIntros()])
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: `${intros.ewc.title} archive`,
+          itemListElement: editions.map((e, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: `${siteUrl}/ewc/${e.year}`,
+            name: e.title,
+          })),
+        }}
+      />
+
       <PageHero
         kicker={intros.ewc.kicker}
-        title={event.title}
+        title={intros.ewc.title}
         subtitle={intros.ewc.subtitle}
-        ghost={event.title}
+        ghost="EWC"
       />
-      <EwcSection matches={matches} event={event} />
-      <div className="pb-32" />
+
+      <Container className="pb-32">
+        {editions.length === 0 ? (
+          <p className="py-16 text-lg text-bone-dim">No editions have been added yet.</p>
+        ) : (
+          <ol>
+            {editions.map((e) => (
+              <li key={e.id} className="border-b border-line">
+                <Reveal>
+                  <EditionRow edition={e} />
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Container>
     </>
   )
 }

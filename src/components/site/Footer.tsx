@@ -12,7 +12,7 @@ const DEFAULT_COLUMNS: NavData['footerColumns'] = [
     links: [
       { label: 'Players', href: '/players' },
       { label: 'Organizations', href: '/orgs' },
-      { label: 'EWC 2026', href: '/ewc' },
+      { label: 'EWC', href: '/ewc' },
       { label: 'Honours', href: '/achievements' },
     ],
   },

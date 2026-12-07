@@ -6,6 +6,7 @@ import path from 'path'
 import { getPayload, type CollectionSlug, type Payload } from 'payload'
 
 import config from './payload.config'
+import { EWC_EDITIONS } from './seed-ewc'
 
 // S8UL-family seed. v1 focus = Team SouL legacy (founders → current, dated
 // stints, rejoins, multi-org careers) + honours with winner links + the iQOO
@@ -46,10 +47,6 @@ async function createIfAbsent(
   const { docs } = await payload.find({ collection, where: where as never, limit: 1, depth: 0 })
   if (docs[0]) return docs[0] as { id: number | string }
   return (await payload.create({ collection, data: data as never })) as { id: number | string }
-}
-
-async function reset(payload: Payload, collection: CollectionSlug) {
-  await payload.delete({ collection, where: { id: { exists: true } } as never })
 }
 
 // Upload an image into Media once (keyed by alt text), returning its id.
@@ -534,7 +531,7 @@ const run = async () => {
       description: 'Team iQOO 8Bit wins the 1M Slayy Zone in 2025.' },
     { slug: 'ewc-2026-partner', year: '2026', title: 'EWC 2026 Club Partner', category: 'EWC', sortKey: 202603,
       type: 'Team', orgSlug: 's8ul',
-      description: 'Official Esports World Cup 2026 club partner, entered across 13 titles in Riyadh.' },
+      description: 'Official Esports World Cup 2026 club partner in Paris, one of two Indian clubs in the Club Program.' },
     { slug: 'valorant-rebuild-2026', year: '2026', title: 'Valorant Rebuild', category: 'Valorant', sortKey: 202601,
       type: 'Team', orgSlug: 's8ul', gameSlug: 'valorant',
       description: 'A new-look Valorant roster led by SkRossi assembled for the 2026 season.' },
@@ -643,17 +640,11 @@ const run = async () => {
     })
   }
 
-  // ── EWC 2026 fixtures (disposable → reset) ──────────────
-  await reset(payload, 'matches')
-  const matches = [
-    { opponent: 'Team Falcons', competition: 'BGMI — Group Stage', game: 'BGMI', startsAt: '2026-07-08T16:00:00+04:00' },
-    { opponent: 'ONIC', competition: 'MLBB — Group A', game: 'MLBB', startsAt: '2026-07-10T18:00:00+04:00' },
-    { opponent: 'Cloud9', competition: 'CoD Warzone — R1', game: 'CoD', startsAt: '2026-07-12T20:00:00+04:00' },
-    { opponent: 'GodLike', competition: 'BGMI — India Derby', game: 'BGMI', startsAt: '2026-07-15T16:00:00+04:00' },
-    { opponent: 'Fnatic', competition: 'Tekken 8 — Group B', game: 'Tekken', startsAt: '2026-07-18T14:00:00+04:00' },
-  ]
-  for (const m of matches) {
-    await payload.create({ collection: 'matches', data: { ...m, event: 'EWC 2026', status: 'UPCOMING' } as never })
+  // ── Esports World Cup archive (/ewc) ──────────────────
+  // Matches are no longer seeded: the old EWC 2026 rows were placeholders. Real
+  // fixtures, when there are any, are entered in the admin.
+  for (const e of EWC_EDITIONS) {
+    await createIfAbsent(payload, 'event-editions', { year: { equals: e.year } }, e as never)
   }
 
   // ── Navigation (header + footer menus) ───────
@@ -664,7 +655,7 @@ const run = async () => {
       header: [
         { label: 'Players', href: '/players' },
         { label: 'Orgs', href: '/orgs' },
-        { label: 'EWC 2026', href: '/ewc' },
+        { label: 'EWC', href: '/ewc' },
         { label: 'Honours', href: '/achievements' },
         { label: 'About', href: '/about' },
       ],
@@ -674,7 +665,7 @@ const run = async () => {
           links: [
             { label: 'Players', href: '/players' },
             { label: 'Organizations', href: '/orgs' },
-            { label: 'EWC 2026', href: '/ewc' },
+            { label: 'EWC', href: '/ewc' },
             { label: 'Honours', href: '/achievements' },
           ],
         },
@@ -691,7 +682,7 @@ const run = async () => {
 
   const tenureCount = Object.values(TENURES).reduce((n, arr) => n + arr.length, 0)
   payload.logger.info(
-    `✅  Seeded ${allMembers.length} members · 4 orgs · ${TEAMS.length} teams · ~${tenureCount} tenures · ${achievements.length} honours · ${BRANDS.length} brand · ${founders.length} founders · ${matches.length} fixtures.`,
+    `✅  Seeded ${allMembers.length} members · 4 orgs · ${TEAMS.length} teams · ~${tenureCount} tenures · ${achievements.length} honours · ${BRANDS.length} brand · ${founders.length} founders · ${EWC_EDITIONS.length} EWC editions.`,
   )
   process.exit(0)
 }

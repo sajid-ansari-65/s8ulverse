@@ -251,6 +251,11 @@
   cursor: none;
 }
 
+/* Intro curtain: already seen this session (set by an inline script in Intro). */
+.intro-seen [data-intro] {
+  display: none;
+}
+
 /* Respect reduced-motion: still themed, just calm. */
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,

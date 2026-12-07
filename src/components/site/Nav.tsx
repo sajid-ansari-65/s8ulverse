@@ -12,7 +12,7 @@ import { siteHref } from '@/lib/urls'
 const DEFAULT_LINKS: NavLink[] = [
   { label: 'Players', href: '/players' },
   { label: 'Orgs', href: '/orgs' },
-  { label: 'EWC 2026', href: '/ewc' },
+  { label: 'EWC', href: '/ewc' },
   { label: 'Honours', href: '/achievements' },
   { label: 'About', href: '/about' },
 ]

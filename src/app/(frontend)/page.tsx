@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 
 import { Hero } from '@/components/site/Hero'
 import { StatsBand } from '@/components/site/StatsBand'
-import { EwcSection } from '@/components/site/EwcSection'
+import { EditionRow, bestResult } from '@/components/site/EwcEdition'
 import { LiveNowSection } from '@/components/site/LiveNowSection'
 import { MatchTicker, type TickerItem } from '@/components/site/MatchTicker'
 import { TrophyWall } from '@/components/site/TrophyWall'
@@ -19,7 +19,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import {
   getAchievements,
   getAllOrgs,
-  getFeaturedEvent,
+  getEventEditions,
   getFeaturedMembers,
   getFounders,
   getHomepage,
@@ -66,13 +66,13 @@ function TeaserHeading({
 }
 
 export default async function HomePage() {
-  const [orgs, members, stats, matches, home, event, site, nav, achievements, founders, intros] = await Promise.all([
+  const [orgs, members, stats, matches, home, editions, site, nav, achievements, founders, intros] = await Promise.all([
     getAllOrgs(),
     getFeaturedMembers(),
     getRosterStats(),
     getUpcomingMatches(),
     getHomepage(),
-    getFeaturedEvent(),
+    getEventEditions(),
     getSiteSettings(),
     getNavigation(),
     getAchievements(),
@@ -81,19 +81,29 @@ export default async function HomePage() {
   ])
   const orgNames = orgs.length ? orgs.map((o) => o.shortName ?? o.name) : site.familyOrgs
 
-  // Broadcast ticker — newest title (gold) + live/upcoming fixtures + featured event.
+  // The newest Esports World Cup edition: its own teaser block + a ticker line.
+  const latestEdition = editions[0] ?? null
+  const latestBest = latestEdition ? bestResult(latestEdition) : null
+
+  // Broadcast ticker: the latest titles (gold), the newest EWC finish, then any
+  // real live/upcoming fixtures (past-dated ones are filtered out in the reader).
   const tickerItems: TickerItem[] = [
-    ...(achievements[0]
-      ? [{ label: achievements[0].title, sub: achievements[0].year, status: 'champion' as const }]
+    ...achievements
+      .filter((a) => a.placement === 'CHAMPION')
+      .slice(0, 4)
+      .map((a) => ({
+      label: a.title,
+      sub: a.year,
+      status: 'champion' as const,
+    })),
+    ...(latestEdition && latestBest
+      ? [{ label: `${latestEdition.shortTitle}: ${latestBest.headline}`, sub: latestEdition.city, status: 'result' as const }]
       : []),
     ...matches.slice(0, 5).map((m) => ({
       label: `vs ${m.opponent}`,
       sub: m.competition ?? m.event ?? undefined,
       status: (m.status === 'LIVE' ? 'live' : 'upcoming') as TickerItem['status'],
     })),
-    ...(event?.title
-      ? [{ label: event.title, sub: event.dateRangeLabel, status: 'upcoming' as const }]
-      : []),
   ]
 
   return (
@@ -177,7 +187,22 @@ export default async function HomePage() {
       {/* TROPHY WALL — the cabinet, led by the latest title in gold foil. */}
       <TrophyWall achievements={achievements} />
 
-      <EwcSection matches={matches} event={event} />
+      {/* ESPORTS WORLD CUP: the newest edition, pointing into the year-by-year archive. */}
+      {latestEdition && (
+        <Container className="pt-28">
+          <Reveal>
+            <TeaserHeading
+              kicker={intros.ewc.title}
+              title={`${latestEdition.shortTitle}, ${latestEdition.city}`}
+              href="/ewc"
+              cta={editions.length > 1 ? 'Every year' : 'The archive'}
+            />
+          </Reveal>
+          <Reveal>
+            <EditionRow edition={latestEdition} headingLevel="h3" />
+          </Reveal>
+        </Container>
+      )}
 
       {/* KIT SHOWCASE + sponsor wall */}
       <KitShowcase kicker={home.kitKicker} title={home.kitTitle} kits={home.kits} sponsors={home.sponsors} />

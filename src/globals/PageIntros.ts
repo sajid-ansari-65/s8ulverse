@@ -41,15 +41,16 @@ export const PageIntros: GlobalConfig = {
     },
     {
       name: 'ewc',
-      // Title comes from Featured Event; only kicker + subtitle here.
+      // The /ewc archive header. Each year's page takes its copy from its Event edition.
       type: 'group',
       fields: [
-        { name: 'kicker', type: 'text', defaultValue: 'The road ahead' },
+        { name: 'kicker', type: 'text', defaultValue: 'Every edition' },
+        { name: 'title', type: 'text', defaultValue: 'Esports World Cup' },
         {
           name: 'subtitle',
           type: 'textarea',
           defaultValue:
-            'The countdown and the campaign — every S8UL-family fixture on the way to esports’ biggest stage.',
+            'Every Esports World Cup the S8UL family has played: where it was held, who competed and how far they went.',
         },
       ],
     },

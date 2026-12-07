@@ -85,7 +85,7 @@ export const SiteSettings: GlobalConfig = {
           name: 'metaDescription',
           type: 'textarea',
           defaultValue:
-            'The cinematic home of the S8UL family — S8UL, Team SouL, 8Bit & 8Bit Creative. Player & creator profiles, rosters, honours and the road to EWC 2026.',
+            'The cinematic home of the S8UL family — S8UL, Team SouL, 8Bit & 8Bit Creative. Player & creator profiles, rosters, honours and every Esports World Cup.',
         },
         {
           name: 'keywords',
@@ -99,7 +99,7 @@ export const SiteSettings: GlobalConfig = {
             { value: 'Indian esports' },
             { value: 'BGMI' },
             { value: 'Valorant' },
-            { value: 'EWC 2026' },
+            { value: 'Esports World Cup' },
             { value: 'S8ULverse' },
           ],
           fields: [{ name: 'value', type: 'text', required: true }],

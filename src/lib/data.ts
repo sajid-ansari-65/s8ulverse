@@ -85,7 +85,14 @@ export async function getUpcomingMatches() {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'matches',
-    where: { status: { not_equals: 'COMPLETED' } },
+    // A fixture whose start is in the past is never "upcoming", whatever its
+    // status says: stale rows must not resurface on the homepage ticker.
+    where: {
+      and: [
+        { status: { not_equals: 'COMPLETED' } },
+        { startsAt: { greater_than: new Date(Date.now() - 6 * 3600 * 1000).toISOString() } },
+      ],
+    },
     sort: 'startsAt',
     depth: 0,
     limit: 8,
@@ -115,7 +122,121 @@ export async function getAchievements() {
     title: string
     description?: string | null
     category?: string | null
+    placement?: 'CHAMPION' | 'RUNNER_UP' | 'TOP_3' | 'QUALIFIED' | null
   }>
+}
+
+// ─── Event editions (the /ewc archive) ───────────────────────────────────────
+
+export interface EditionResult {
+  game: string
+  player: string | null
+  memberSlug: string | null
+  placement: string
+  rank: number | null
+  prizeUsd: number | null
+  points: number | null
+}
+
+export interface EventEdition {
+  id: string | number
+  title: string
+  shortTitle: string
+  year: number
+  status: 'upcoming' | 'live' | 'completed'
+  city: string
+  country: string | null
+  venue: string | null
+  startDate: string
+  endDate: string
+  prizePool: string | null
+  summary: string
+  clubProgram: boolean
+  clubProgramNote: string | null
+  clubPoints: number | null
+  results: EditionResult[]
+  lineup: { game: string; team: string | null }[]
+  sources: { label: string; url: string }[]
+  metaDescription: string | null
+}
+
+type RawEdition = Record<string, unknown> & {
+  results?: Array<Record<string, unknown>> | null
+  lineup?: Array<Record<string, unknown>> | null
+  sources?: Array<Record<string, unknown>> | null
+}
+
+const optStr = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null)
+const optNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
+function toEdition(d: RawEdition): EventEdition {
+  const results = (d.results ?? []).map((r) => {
+    const m = r.member as { slug?: string } | number | null | undefined
+    return {
+      game: String(r.game ?? ''),
+      player: optStr(r.player),
+      memberSlug: m && typeof m === 'object' ? (m.slug ?? null) : null,
+      placement: String(r.placement ?? ''),
+      rank: optNum(r.rank),
+      prizeUsd: optNum(r.prizeUsd),
+      points: optNum(r.points),
+    }
+  })
+  // Best finish first; rows without a rank (outside the top 8) go last.
+  results.sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999) || a.game.localeCompare(b.game))
+  return {
+    id: d.id as string | number,
+    title: String(d.title ?? ''),
+    shortTitle: String(d.shortTitle ?? d.title ?? ''),
+    year: Number(d.year),
+    status: (d.status as EventEdition['status']) ?? 'completed',
+    city: String(d.city ?? ''),
+    country: optStr(d.country),
+    venue: optStr(d.venue),
+    startDate: String(d.startDate ?? ''),
+    endDate: String(d.endDate ?? ''),
+    prizePool: optStr(d.prizePool),
+    summary: String(d.summary ?? ''),
+    clubProgram: Boolean(d.clubProgram),
+    clubProgramNote: optStr(d.clubProgramNote),
+    clubPoints: optNum(d.clubPoints),
+    results,
+    lineup: (d.lineup ?? []).map((l) => ({ game: String(l.game ?? ''), team: optStr(l.team) })),
+    sources: (d.sources ?? [])
+      .map((s) => ({ label: String(s.label ?? ''), url: String(s.url ?? '') }))
+      .filter((s) => /^https?:\/\//.test(s.url)),
+    metaDescription: optStr(d.metaDescription),
+  }
+}
+
+/** Every edition, newest first. */
+export async function getEventEditions(): Promise<EventEdition[]> {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'event-editions',
+    sort: '-year',
+    depth: 1,
+    limit: 50,
+  })
+  return (docs as unknown as RawEdition[]).map(toEdition)
+}
+
+export async function getEventEditionByYear(year: number): Promise<EventEdition | null> {
+  if (!Number.isInteger(year)) return null
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'event-editions',
+    where: { year: { equals: year } },
+    depth: 1,
+    limit: 1,
+  })
+  return docs[0] ? toEdition(docs[0] as unknown as RawEdition) : null
+}
+
+/** The prize money a single edition's results add up to (null when none is recorded). */
+export function editionPrizeTotal(e: EventEdition): number | null {
+  const amounts = e.results.map((r) => r.prizeUsd).filter((n): n is number => n != null)
+  return amounts.length ? amounts.reduce((a, b) => a + b, 0) : null
 }
 
 // ─── Tenures / legacy rosters ───────────────────────────────────────────────
@@ -487,11 +608,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       metaTitleTemplate: str('metaTitleTemplate', '%s — S8ULverse'),
       metaDescription: str(
         'metaDescription',
-        'The cinematic home of the S8UL family — S8UL, Team SouL, 8Bit & 8Bit Creative. Player & creator profiles, rosters, honours and the road to EWC 2026.',
+        'The cinematic home of the S8UL family — S8UL, Team SouL, 8Bit & 8Bit Creative. Player & creator profiles, rosters, honours and every Esports World Cup.',
       ),
       keywords: keywords.length
         ? keywords
-        : ['S8UL', 'Team SouL', '8Bit', 'Indian esports', 'BGMI', 'Valorant', 'EWC 2026', 'S8ULverse'],
+        : ['S8UL', 'Team SouL', '8Bit', 'Indian esports', 'BGMI', 'Valorant', 'Esports World Cup', 'S8ULverse'],
       twitterHandle: str('twitterHandle', '@S8ulEsports'),
       themeColor: str('themeColor', '#08080b'),
     },
@@ -513,7 +634,7 @@ export interface Intro {
 export interface PageIntros {
   players: Intro
   orgs: Intro
-  ewc: { kicker: string; subtitle: string }
+  ewc: Intro
   achievements: Intro
   founders: { kicker: string; title: string }
   about: { kicker: string; title: string; subtitle: string; lead: string; body: string }
@@ -527,7 +648,6 @@ export async function getPageIntros(): Promise<PageIntros> {
     const v = g(k)
     return { kicker: v.kicker || kicker, title: v.title || title, subtitle: v.subtitle || subtitle }
   }
-  const ewc = g('ewc')
   const founders = g('founders')
   const about = g('about')
   return {
@@ -543,12 +663,12 @@ export async function getPageIntros(): Promise<PageIntros> {
       'Organizations',
       'Four banners, one family — the orgs that shaped Indian esports.',
     ),
-    ewc: {
-      kicker: ewc.kicker || 'The road ahead',
-      subtitle:
-        ewc.subtitle ||
-        'The countdown and the campaign — every S8UL-family fixture on the way to esports’ biggest stage.',
-    },
+    ewc: intro(
+      'ewc',
+      'Every edition',
+      'Esports World Cup',
+      'Every Esports World Cup the S8UL family has played: where it was held, who competed and how far they went.',
+    ),
     achievements: intro(
       'achievements',
       'The record',
@@ -676,39 +796,3 @@ export async function getHomepage(): Promise<HomepageContent> {
   }
 }
 
-// ─── Featured Event (EWC band) ──────────────────────────────────────────────
-
-export interface FeaturedEventContent {
-  kicker: string
-  title: string
-  eventName: string
-  dateRangeLabel: string
-  location: string
-  prize: string
-  startsAt: string
-  teamPrefix: string
-  description: string
-}
-
-export async function getFeaturedEvent(): Promise<FeaturedEventContent> {
-  const payload = await getPayloadClient()
-  const e = (await payload.findGlobal({ slug: 'featured-event' })) as unknown as Record<
-    string,
-    unknown
-  >
-  const str = (k: string, d: string) => (e[k] as string) || d
-  return {
-    kicker: str('kicker', 'Road to Paris'),
-    title: str('title', 'EWC 2026'),
-    eventName: str('eventName', 'Esports World Cup'),
-    dateRangeLabel: str('dateRangeLabel', 'JUL 6 — AUG 23'),
-    location: str('location', 'Paris, France'),
-    prize: str('prize', '$75M'),
-    startsAt: str('startsAt', '2026-07-06T00:00:00.000Z'),
-    teamPrefix: str('teamPrefix', 'S8UL'),
-    description: str(
-      'description',
-      'S8UL returns as one of 40 official club partners — competing across 8+ titles in Paris.',
-    ),
-  }
-}

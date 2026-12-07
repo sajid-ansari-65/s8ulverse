@@ -73,6 +73,7 @@ export interface Config {
     members: Member;
     tenures: Tenure;
     matches: Match;
+    'event-editions': EventEdition;
     achievements: Achievement;
     brands: Brand;
     founders: Founder;
@@ -99,6 +100,7 @@ export interface Config {
     members: MembersSelect<false> | MembersSelect<true>;
     tenures: TenuresSelect<false> | TenuresSelect<true>;
     matches: MatchesSelect<false> | MatchesSelect<true>;
+    'event-editions': EventEditionsSelect<false> | EventEditionsSelect<true>;
     achievements: AchievementsSelect<false> | AchievementsSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
     founders: FoundersSelect<false> | FoundersSelect<true>;
@@ -435,6 +437,103 @@ export interface Match {
   startsAt: string;
   scoreS8ul?: number | null;
   scoreOpponent?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Each year of the Esports World Cup, newest first. Shown on /ewc and /ewc/[year].
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-editions".
+ */
+export interface EventEdition {
+  id: number;
+  /**
+   * e.g. Esports World Cup 2026
+   */
+  title: string;
+  /**
+   * e.g. EWC 2026
+   */
+  shortTitle: string;
+  /**
+   * Also the page address: /ewc/2026
+   */
+  year: number;
+  /**
+   * Upcoming shows a countdown to the start date.
+   */
+  status: 'upcoming' | 'live' | 'completed';
+  city: string;
+  country?: string | null;
+  venue?: string | null;
+  startDate: string;
+  endDate: string;
+  /**
+   * The whole event, e.g. $75,000,000
+   */
+  prizePool?: string | null;
+  /**
+   * Two or three plain sentences: what happened for the family this year.
+   */
+  summary: string;
+  clubProgram?: boolean | null;
+  /**
+   * e.g. The only Indian club in the program
+   */
+  clubProgramNote?: string | null;
+  clubPoints?: number | null;
+  /**
+   * One row per finish. Leave player blank for a team result.
+   */
+  results?:
+    | {
+        game: string;
+        /**
+         * or team name
+         */
+        player?: string | null;
+        /**
+         * Optional: links the row to a profile
+         */
+        member?: (number | null) | Member;
+        /**
+         * e.g. 5th–8th, or Outside the top 8
+         */
+        placement: string;
+        /**
+         * Best possible place, for sorting (5 for 5th–8th)
+         */
+        rank?: number | null;
+        prizeUsd?: number | null;
+        points?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Games the club had teams or players in that year.
+   */
+  lineup?:
+    | {
+        game: string;
+        /**
+         * Only when it played under another name, e.g. Team SouL
+         */
+        team?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  sources?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Search snippet. Falls back to the summary.
+   */
+  metaDescription?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -795,6 +894,10 @@ export interface PayloadLockedDocument {
         value: number | Match;
       } | null)
     | ({
+        relationTo: 'event-editions';
+        value: number | EventEdition;
+      } | null)
+    | ({
         relationTo: 'achievements';
         value: number | Achievement;
       } | null)
@@ -1001,6 +1104,55 @@ export interface MatchesSelect<T extends boolean = true> {
   startsAt?: T;
   scoreS8ul?: T;
   scoreOpponent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-editions_select".
+ */
+export interface EventEditionsSelect<T extends boolean = true> {
+  title?: T;
+  shortTitle?: T;
+  year?: T;
+  status?: T;
+  city?: T;
+  country?: T;
+  venue?: T;
+  startDate?: T;
+  endDate?: T;
+  prizePool?: T;
+  summary?: T;
+  clubProgram?: T;
+  clubProgramNote?: T;
+  clubPoints?: T;
+  results?:
+    | T
+    | {
+        game?: T;
+        player?: T;
+        member?: T;
+        placement?: T;
+        rank?: T;
+        prizeUsd?: T;
+        points?: T;
+        id?: T;
+      };
+  lineup?:
+    | T
+    | {
+        game?: T;
+        team?: T;
+        id?: T;
+      };
+  sources?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  metaDescription?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1449,7 +1601,7 @@ export interface Homepage {
   createdAt?: string | null;
 }
 /**
- * The headline event band (countdown + copy).
+ * Not shown on the site any more: the EWC pages now come from Content → Event editions. Kept so old values are not lost.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "featured-event".
@@ -1500,6 +1652,7 @@ export interface PageIntro {
   };
   ewc?: {
     kicker?: string | null;
+    title?: string | null;
     subtitle?: string | null;
   };
   achievements?: {
@@ -1695,6 +1848,7 @@ export interface PageIntrosSelect<T extends boolean = true> {
     | T
     | {
         kicker?: T;
+        title?: T;
         subtitle?: T;
       };
   achievements?:
