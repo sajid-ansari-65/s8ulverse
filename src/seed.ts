@@ -529,7 +529,7 @@ const run = async () => {
       description: 'Team iQOO 8Bit wins the 1M Slayy Zone in 2025.' },
     { slug: 'ewc-2026-partner', year: '2026', title: 'EWC 2026 Club Partner', category: 'EWC', sortKey: 202603,
       type: 'Team', orgSlug: 's8ul',
-      description: 'Second straight year as one of 40 official Esports World Cup club partners, competing across 8+ titles in Paris.' },
+      description: 'Official Esports World Cup 2026 club partner, entered across 13 titles in Riyadh.' },
     { slug: 'valorant-rebuild-2026', year: '2026', title: 'Valorant Rebuild', category: 'Valorant', sortKey: 202601,
       type: 'Team', orgSlug: 's8ul', gameSlug: 'valorant',
       description: 'A new-look Valorant roster led by SkRossi assembled for the 2026 season.' },
