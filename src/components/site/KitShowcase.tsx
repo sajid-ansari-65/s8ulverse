@@ -18,6 +18,31 @@ function Mesh({ kit }: { kit: HomepageKit }) {
   )
 }
 
+const kitLabel = (kit: HomepageKit) => [kit.org, kit.kitName].filter(Boolean).join(', ')
+
+function KitImage({
+  photo,
+  alt,
+  className,
+}: {
+  photo: NonNullable<HomepageKit['image']>
+  alt: string
+  className: string
+}) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photo.src}
+      alt={alt}
+      width={photo.width}
+      height={photo.height}
+      loading="lazy"
+      decoding="async"
+      className={`h-auto drop-shadow-[0_30px_50px_rgba(0,0,0,0.55)] ${className}`}
+    />
+  )
+}
+
 function Jersey({
   primary,
   secondary,
@@ -103,17 +128,26 @@ export function KitShowcase({
               className="group relative overflow-hidden rounded-2xl border border-line bg-raise/40"
             >
               <Mesh kit={lead} />
-              <div className="relative grid items-center gap-x-10 gap-y-8 p-6 sm:p-10 lg:grid-cols-2 lg:px-14 lg:py-12">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={lead.image.src}
-                  alt={[lead.org, lead.kitName].filter(Boolean).join(', ')}
-                  width={lead.image.width}
-                  height={lead.image.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="mx-auto h-auto w-full max-w-[420px] drop-shadow-[0_30px_50px_rgba(0,0,0,0.55)] lg:order-2"
-                />
+              <div
+                className={`relative grid items-center gap-x-8 gap-y-8 p-6 sm:p-10 lg:px-14 lg:py-12 ${
+                  lead.imageBack ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]' : 'lg:grid-cols-2'
+                }`}
+              >
+                {/* Front overlaps the back slightly, so both read as one shirt. */}
+                <div className="flex items-center justify-center lg:order-2">
+                  <KitImage
+                    photo={lead.image}
+                    alt={`${kitLabel(lead)}${lead.imageBack ? ', front' : ''}`}
+                    className={lead.imageBack ? 'relative z-10 w-[56%]' : 'w-full max-w-[420px]'}
+                  />
+                  {lead.imageBack && (
+                    <KitImage
+                      photo={lead.imageBack}
+                      alt={`${kitLabel(lead)}, back`}
+                      className="-ml-[9%] w-[53.5%]"
+                    />
+                  )}
+                </div>
                 <div className="lg:self-end">
                   <h3 className="display text-balance text-6xl leading-[0.9] text-bone sm:text-8xl">
                     {lead.org}

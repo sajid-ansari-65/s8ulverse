@@ -738,7 +738,15 @@ export interface HomepageKit {
   primary: string
   secondary: string
   /** Photo of the real shirt. Kits without one get the drawn jersey. */
-  image?: { src: string; width: number; height: number }
+  image?: KitPhoto
+  /** The back of the same shirt, shown just behind the front. */
+  imageBack?: KitPhoto
+}
+
+interface KitPhoto {
+  src: string
+  width: number
+  height: number
 }
 
 const DEFAULT_KITS: HomepageKit[] = [
@@ -748,6 +756,7 @@ const DEFAULT_KITS: HomepageKit[] = [
     primary: '#267ec7',
     secondary: '#f7f4e7',
     image: { src: '/kits/soul-2026.webp', width: 674, height: 947 },
+    imageBack: { src: '/kits/soul-2026-back.webp', width: 644, height: 944 },
   },
   { org: 'S8UL', kitName: 'EWC 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
   { org: '8Bit', kitName: 'BMPS 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
@@ -798,8 +807,9 @@ export async function getHomepage(): Promise<HomepageContent> {
           kitName: k.kitName || '',
           primary: k.primary || '#1b6fff',
           secondary: k.secondary || '#f4f7ff',
-          // Kits typed into the admin keep the shirt photo of the same org.
+          // Kits typed into the admin keep the shirt photos of the same org.
           image: DEFAULT_KITS.find((d) => d.org === k.org)?.image,
+          imageBack: DEFAULT_KITS.find((d) => d.org === k.org)?.imageBack,
         }))
       return arr?.length ? arr : DEFAULT_KITS
     })(),
