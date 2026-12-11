@@ -682,7 +682,7 @@ export async function getPageIntros(): Promise<PageIntros> {
     ),
     founders: {
       kicker: founders.kicker || 'The architects',
-      title: founders.title || 'Founders and leadership',
+      title: founders.title || 'Founders',
     },
     about: {
       kicker: about.kicker || 'The story',

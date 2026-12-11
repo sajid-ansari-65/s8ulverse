@@ -122,7 +122,7 @@ export function FoundersStrip({
       <Reveal>
         <SectionHeading
           kicker={heading?.kicker ?? 'The architects'}
-          title={heading?.title ?? 'Founders and leadership'}
+          title={heading?.title ?? 'Founders'}
           index="The team"
         />
       </Reveal>

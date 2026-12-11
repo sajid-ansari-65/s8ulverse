@@ -89,7 +89,15 @@ export default async function PlayerPage({
   const igPosts = (member.instagramPosts ?? []).map((p) => p.url).filter(Boolean)
 
   // Profile sections are presented as tabs — only those with content appear.
+  // Order: channel, career, social. The first tab present is the one that opens.
   const profileTabs: ProfileTab[] = []
+  if (ytChannels.length > 0) {
+    profileTabs.push({
+      key: 'channel',
+      label: 'Channel',
+      content: <YouTubeContent channels={ytChannels} bare />,
+    })
+  }
   // Factual multi-org stint history (every era, both orgs for shared players).
   if (tenures.length > 0) {
     profileTabs.push({
@@ -103,13 +111,6 @@ export default async function PlayerPage({
       key: 'journey',
       label: 'Journey',
       content: <CareerTimeline career={member.career ?? []} bare />,
-    })
-  }
-  if (ytChannels.length > 0) {
-    profileTabs.push({
-      key: 'channel',
-      label: 'Channel',
-      content: <YouTubeContent channels={ytChannels} bare />,
     })
   }
   if (igPosts.length > 0) {

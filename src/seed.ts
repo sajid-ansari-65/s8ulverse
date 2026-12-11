@@ -267,8 +267,6 @@ const run = async () => {
       socials: [{ platform: 'YOUTUBE', handle: '8bitbeg4mercy2', url: 'https://youtube.com/@8bitbeg4mercy2', followers: 553000 }] },
 
     // — Current Team iQOO 8Bit roster (BGMI) —
-    { slug: 'sarang', ign: 'Sarang', realName: 'Sarangajyoti Deka', role: 'PLAYER', orgSlug: '8bit', teamSlug: 'team-iqoo-8bit',
-      bio: 'Player for Team iQOO 8Bit (BGMI).' },
     { slug: 'juicy', ign: 'Juicy', realName: 'Vishwas Battoo', role: 'PLAYER', orgSlug: '8bit', teamSlug: 'team-iqoo-8bit',
       bio: 'Player for Team iQOO 8Bit (BGMI).',
       socials: [{ platform: 'YOUTUBE', handle: '8bitjuicy153', url: 'https://youtube.com/@8bitjuicy153', followers: 38600 }] },
@@ -278,6 +276,8 @@ const run = async () => {
       bio: 'Player for Team iQOO 8Bit (BGMI).' },
 
     // — 8Bit alumni (BGMI) —
+    { slug: 'sarang', ign: 'Sarang', realName: 'Sarangajyoti Deka', role: 'PLAYER', orgSlug: '8bit', isActive: false,
+      bio: 'A former BGMI player for Team iQOO 8Bit (2025–26).' },
     { slug: '8bit-beast', ign: 'Beast', realName: 'Harshit Yadav', role: 'PLAYER', orgSlug: '8bit', isActive: false,
       bio: 'An 8Bit BGMI player (2022–23); later joined Global Esports.' },
   ]
@@ -424,7 +424,7 @@ const run = async () => {
       { externalOrg: 'Genesis Esports', role: 'PLAYER', joinedAt: '2023-03-11', leftAt: '2023-05-30' },
       { externalOrg: 'Revenant XSpark', role: 'PLAYER', joinedAt: '2023-06-04', leftAt: '2025-08-15' },
       { externalOrg: 'Team Versatile', role: 'PLAYER', joinedAt: '2025-10-15', leftAt: '2025-10-20' },
-      { orgSlug: '8bit', teamSlug: 'team-iqoo-8bit', role: 'PLAYER', joinedAt: '2025-10-20' },
+      { orgSlug: '8bit', teamSlug: 'team-iqoo-8bit', role: 'PLAYER', joinedAt: '2025-10-20', leftAt: '2026-12-11', note: APPROX },
     ],
     juicy: [{ orgSlug: '8bit', teamSlug: 'team-iqoo-8bit', role: 'PLAYER', joinedAt: '2025-10-21' }],
     skipz: [
@@ -624,12 +624,6 @@ const run = async () => {
       role: 'Co-founder, S8UL',
       bio: 'An industrialist from Guwahati and a long-time follower of the esports scene, Sumit brings years of experience in scaling businesses to S8UL’s next phase of growth.',
       socials: [{ platform: 'INSTAGRAM', url: 'https://www.instagram.com/s8ul_sumit' }] },
-    // Not a founder: leadership. The section heading reads "Founders and leadership".
-    // No photo yet (his Instagram picture isn't a portrait), so the card shows his initial.
-    { slug: 'swaraj-chauhan', name: 'Swaraj Chauhan', alias: 'Pochi', order: 5, memberSlug: 'pochi',
-      role: 'Head of Operations, 8Bit Creatives and S8UL Store',
-      bio: 'Swaraj, known across the family as Pochi, runs operations for 8Bit Creatives and the S8UL Store, and is part of the S8UL esports family. He also founded Midnight Circuit and Madclap.',
-      socials: [{ platform: 'INSTAGRAM', url: 'https://www.instagram.com/s8ul_pochi' }] },
   ]
   for (const { memberSlug, photo, ...f } of founders as Array<(typeof founders)[number] & { memberSlug?: string; photo?: string }>) {
     const photoId = photo ? await uploadOnce(payload, path.join(founderDir, photo), `${f.name} portrait`) : undefined
