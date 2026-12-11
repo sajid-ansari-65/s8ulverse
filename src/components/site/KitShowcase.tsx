@@ -1,27 +1,41 @@
 import { Reveal, RevealItem, RevealStagger } from '@/components/motion/Reveal'
 import { TiltCard } from '@/components/motion/TiltCard'
 import { Container, SectionHeading } from '@/components/ui'
+import type { HomepageKit } from '@/lib/data'
 
-// The 2026/27 kit showcase + sponsor wall. Each jersey is rendered in pure CSS
-// (no image asset needed) from its two colours — a clean broadcast "kit card"
-// with a collar, centre stripe and number block. Data is admin-driven (Homepage
-// global → kits[] / sponsors[]), with family defaults supplied by the reader.
+// The season's kits + sponsor wall. A kit with a photo of the real shirt leads
+// the section as one wide card; kits without one are drawn in CSS from their two
+// colours and sit below it as compact rows. Data: the Homepage global (kits[] /
+// sponsors[]), with family defaults supplied by the reader.
 
-interface Kit {
-  org: string
-  kitName: string
-  primary: string
-  secondary: string
+function Mesh({ kit }: { kit: HomepageKit }) {
+  return (
+    <div
+      aria-hidden
+      className="kit-mesh pointer-events-none absolute inset-0 opacity-50"
+      style={{ ['--kit-primary' as string]: kit.primary }}
+    />
+  )
 }
 
-function Jersey({ primary, secondary }: { primary: string; secondary: string }) {
+function Jersey({
+  primary,
+  secondary,
+  compact,
+}: {
+  primary: string
+  secondary: string
+  compact?: boolean
+}) {
   // Stylised front-of-shirt: body in secondary (kit white), shoulders + stripe in
   // primary (electric blue), faux number in primary.
   return (
     <div
       aria-hidden
-      className="relative mx-auto aspect-[4/5] w-full max-w-[220px] overflow-hidden rounded-2xl"
-      style={{ background: `linear-gradient(160deg, ${secondary}, color-mix(in srgb, ${secondary} 78%, #000))` }}
+      className={`relative mx-auto aspect-[4/5] w-full max-w-[220px] overflow-hidden ${compact ? 'rounded-lg' : 'rounded-2xl'}`}
+      style={{
+        background: `linear-gradient(160deg, ${secondary}, color-mix(in srgb, ${secondary} 78%, #000))`,
+      }}
     >
       {/* shoulder yokes */}
       <div
@@ -34,17 +48,17 @@ function Jersey({ primary, secondary }: { primary: string; secondary: string }) 
       />
       {/* collar */}
       <div
-        className="absolute left-1/2 top-0 h-7 w-16 -translate-x-1/2 rounded-b-full"
+        className="absolute left-1/2 top-0 h-[12%] w-[34%] -translate-x-1/2 rounded-b-full"
         style={{ background: `color-mix(in srgb, ${primary} 70%, #000)` }}
       />
       {/* centre stripe */}
       <div
-        className="absolute bottom-0 left-1/2 top-1/3 w-1.5 -translate-x-1/2 opacity-70"
+        className={`absolute bottom-0 left-1/2 top-1/3 -translate-x-1/2 opacity-70 ${compact ? 'w-0.5' : 'w-1.5'}`}
         style={{ background: primary }}
       />
       {/* number */}
       <span
-        className="display absolute inset-x-0 bottom-5 text-center text-5xl"
+        className={`display absolute inset-x-0 text-center ${compact ? 'bottom-2 text-2xl' : 'bottom-5 text-5xl'}`}
         style={{ color: primary, opacity: 0.9 }}
       >
         07
@@ -61,40 +75,73 @@ export function KitShowcase({
 }: {
   kicker: string
   title: string
-  kits: Kit[]
+  kits: HomepageKit[]
   sponsors: string[]
 }) {
   if (!kits.length) return null
+  const lead = kits.find((k) => k.image)
+  const rest = kits.filter((k) => k !== lead)
   return (
     <Container className="pt-28">
       <Reveal>
-        <SectionHeading kicker={kicker} title={title} index={`${kits.length} kits`} />
+        <SectionHeading
+          kicker={kicker}
+          title={title}
+          index={`${kits.length} ${kits.length === 1 ? 'kit' : 'kits'}`}
+        />
       </Reveal>
 
       <RevealStagger
         stagger={0.1}
-        className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        className={`mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 ${lead ? '' : 'lg:grid-cols-3'}`}
       >
-        {kits.map((kit, i) => (
+        {lead?.image && (
+          <RevealItem className="sm:col-span-2">
+            <TiltCard
+              accent={lead.primary}
+              max={2}
+              className="group relative overflow-hidden rounded-2xl border border-line bg-raise/40"
+            >
+              <Mesh kit={lead} />
+              <div className="relative grid items-center gap-x-10 gap-y-8 p-6 sm:p-10 lg:grid-cols-2 lg:px-14 lg:py-12">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={lead.image.src}
+                  alt={[lead.org, lead.kitName].filter(Boolean).join(', ')}
+                  width={lead.image.width}
+                  height={lead.image.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="mx-auto h-auto w-full max-w-[420px] drop-shadow-[0_30px_50px_rgba(0,0,0,0.55)] lg:order-2"
+                />
+                <div className="lg:self-end">
+                  <h3 className="display text-balance text-6xl leading-[0.9] text-bone sm:text-8xl">
+                    {lead.org}
+                  </h3>
+                  {lead.kitName && <p className="mt-4 text-lg text-bone-dim">{lead.kitName}</p>}
+                </div>
+              </div>
+            </TiltCard>
+          </RevealItem>
+        )}
+
+        {rest.map((kit, i) => (
           <RevealItem key={kit.org + i} className="h-full">
             <TiltCard
               accent={kit.primary}
-              className="group relative h-full overflow-hidden rounded-2xl border border-line bg-raise/40 p-8"
+              className={`group relative h-full overflow-hidden rounded-2xl border border-line bg-raise/40 ${
+                lead ? 'p-6' : 'p-8'
+              }`}
             >
-              <div
-                aria-hidden
-                className="kit-mesh pointer-events-none absolute inset-0 opacity-50"
-                style={{ ['--kit-primary' as string]: kit.primary }}
-              />
-              <div className="relative">
-                <Jersey primary={kit.primary} secondary={kit.secondary} />
-                <div className="mt-7 text-center">
+              <Mesh kit={kit} />
+              {/* Beside a real shirt the drawn one steps back to a small row. */}
+              <div className={lead ? 'relative flex items-center gap-6' : 'relative text-center'}>
+                <div className={lead ? 'w-20 shrink-0' : undefined}>
+                  <Jersey primary={kit.primary} secondary={kit.secondary} compact={Boolean(lead)} />
+                </div>
+                <div className={lead ? 'min-w-0' : 'mt-7'}>
                   <h3 className="display text-3xl text-bone">{kit.org}</h3>
-                  {kit.kitName && (
-                    <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-faint">
-                      {kit.kitName}
-                    </p>
-                  )}
+                  {kit.kitName && <p className="mt-1 text-sm text-bone-dim">{kit.kitName}</p>}
                 </div>
               </div>
             </TiltCard>

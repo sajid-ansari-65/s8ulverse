@@ -722,7 +722,7 @@ export interface HomepageContent {
   rosterTitle: string
   kitKicker: string
   kitTitle: string
-  kits: { org: string; kitName: string; primary: string; secondary: string }[]
+  kits: HomepageKit[]
   sponsors: string[]
   ctaEyebrow: string
   ctaTitle: string
@@ -731,6 +731,27 @@ export interface HomepageContent {
   ctaSecondaryLabel: string
   ctaSecondaryHref: string
 }
+
+export interface HomepageKit {
+  org: string
+  kitName: string
+  primary: string
+  secondary: string
+  /** Photo of the real shirt. Kits without one get the drawn jersey. */
+  image?: { src: string; width: number; height: number }
+}
+
+const DEFAULT_KITS: HomepageKit[] = [
+  {
+    org: 'Team SouL',
+    kitName: 'Official jersey 2026',
+    primary: '#267ec7',
+    secondary: '#f7f4e7',
+    image: { src: '/kits/soul-2026.webp', width: 674, height: 947 },
+  },
+  { org: 'S8UL', kitName: 'EWC 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
+  { org: '8Bit', kitName: 'BMPS 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
+]
 
 export async function getHomepage(): Promise<HomepageContent> {
   const payload = await getPayloadClient()
@@ -777,14 +798,10 @@ export async function getHomepage(): Promise<HomepageContent> {
           kitName: k.kitName || '',
           primary: k.primary || '#1b6fff',
           secondary: k.secondary || '#f4f7ff',
+          // Kits typed into the admin keep the shirt photo of the same org.
+          image: DEFAULT_KITS.find((d) => d.org === k.org)?.image,
         }))
-      return arr?.length
-        ? arr
-        : [
-            { org: 'S8UL', kitName: 'EWC 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
-            { org: 'Team SouL', kitName: 'BMPS 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
-            { org: '8Bit', kitName: 'BMPS 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
-          ]
+      return arr?.length ? arr : DEFAULT_KITS
     })(),
     sponsors: (() => {
       const arr = (h.sponsors as { name?: string }[] | undefined)
