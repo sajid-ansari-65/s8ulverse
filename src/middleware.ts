@@ -8,7 +8,7 @@ import { hasPlayerHost, playerSubdomainsOn, playerUrl, rootHost, siteUrl, subdom
 //   mortal.example.com/<anything>    → 308 to example.com/<anything> (main site pages)
 //   example.com/players/mortal       → 301 to mortal.example.com (one URL per profile)
 //
-// On Vercel's domain the player host is mortal-s8ul-hq.vercel.app instead.
+// On Vercel's domain the player host is mortal-s8ulverse.vercel.app instead.
 // Only members with a host (NEXT_PUBLIC_PLAYER_SUBDOMAINS) get the 301; the rest
 // keep /players/<slug>.
 //

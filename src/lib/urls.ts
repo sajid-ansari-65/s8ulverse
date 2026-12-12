@@ -10,9 +10,9 @@
 // The host shape follows the main site's domain:
 //   custom domain   example.com         → mortal.example.com
 //                   (needs Vercel nameservers + a *.example.com project domain)
-//   Vercel domain   s8ul-hq.vercel.app  → mortal-s8ul-hq.vercel.app
+//   Vercel domain   s8ulverse.vercel.app  → mortal-s8ulverse.vercel.app
 //                   The *.vercel.app certificate covers one label only, so
-//                   mortal.s8ul-hq.vercel.app can never load. A hyphenated name
+//                   mortal.s8ulverse.vercel.app can never load. A hyphenated name
 //                   stays one label. There is no wildcard on vercel.app: add each
 //                   player host to the project (Settings → Domains), which is why
 //                   a slug list beats "true" there.
@@ -59,7 +59,7 @@ export function hasPlayerHost(slug: string): boolean {
   return allPlayers || listedPlayers.has(slug)
 }
 
-/** "mortal.example.com", or "mortal-s8ul-hq.vercel.app" on Vercel's domain. */
+/** "mortal.example.com", or "mortal-s8ulverse.vercel.app" on Vercel's domain. */
 function playerHost(slug: string): string {
   return onVercelApp ? `${slug}-${rootHost}` : `${slug}.${rootHost}`
 }
@@ -88,8 +88,8 @@ export function siteHref(href: string): string {
 export function subdomainOf(host: string): string | null {
   const h = host.toLowerCase()
   if (h === rootHost || h === `www.${rootHost}`) return null
-  // "-s8ul-hq.vercel.app" or ".example.com". Vercel preview URLs
-  // (s8ul-hq-git-main-team.vercel.app, s8ul-abc123-team.vercel.app) never end in
+  // "-s8ulverse.vercel.app" or ".example.com". Vercel preview URLs
+  // (s8ulverse-git-main-team.vercel.app, s8ulverse-abc123-team.vercel.app) never end in
   // "-<root host>", so they fall through to the main site.
   const suffix = `${onVercelApp ? '-' : '.'}${rootHost}`
   if (!h.endsWith(suffix)) return null
