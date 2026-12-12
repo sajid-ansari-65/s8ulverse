@@ -234,18 +234,20 @@ export default async function HomePage() {
         <OrgsGrid orgs={orgs} />
       </Container>
 
-      {/* ROSTER TEASER */}
-      <Container className="pt-28">
-        <Reveal>
-          <TeaserHeading
-            kicker={home.rosterKicker}
-            title={home.rosterTitle}
-            href="/players"
-            cta="Full roster"
-          />
-        </Reveal>
-        <RosterGrid members={members} />
-      </Container>
+      {/* ROSTER TEASER — the hero's "Enter roster" button scrolls here (#roster). */}
+      <section id="roster" className="scroll-mt-24">
+        <Container className="pt-28">
+          <Reveal>
+            <TeaserHeading
+              kicker={home.rosterKicker}
+              title={home.rosterTitle}
+              href="/players"
+              cta="Full roster"
+            />
+          </Reveal>
+          <RosterGrid members={members} />
+        </Container>
+      </section>
 
       {/* FOUNDERS — the people behind the family. */}
       {founders.length > 0 && (

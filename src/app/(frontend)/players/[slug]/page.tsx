@@ -151,7 +151,7 @@ export default async function PlayerPage({
               '@type': 'BreadcrumbList',
               itemListElement: [
                 { '@type': 'ListItem', position: 1, name: 'S8ULverse', item: siteUrl },
-                { '@type': 'ListItem', position: 2, name: 'Players', item: `${siteUrl}/#roster` },
+                { '@type': 'ListItem', position: 2, name: 'Players', item: `${siteUrl}/players` },
                 {
                   '@type': 'ListItem',
                   position: 3,
