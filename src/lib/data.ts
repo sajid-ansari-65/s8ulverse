@@ -3,6 +3,7 @@ import {
   asOrg,
   mediaUrl,
   orgKit,
+  resolveMany,
   type Achievement,
   type Brand,
   type Member,
@@ -11,6 +12,7 @@ import {
   type Tenure,
 } from './types'
 import { buildRoster } from './roster'
+import { isSafeHref } from './safeHref'
 import { getLiveStatus, getYouTube, type YtData, type YtVideo } from './youtube'
 
 // All public reads go through Payload's Local API. Cache-tag invalidation
@@ -828,3 +830,53 @@ export async function getHomepage(): Promise<HomepageContent> {
   }
 }
 
+
+// ─── Spotlight (the homepage band for one big moment) ────────────────────────
+
+export type SpotlightStage = 'upcoming' | 'live' | 'result'
+
+export type SpotlightContent = {
+  stage: SpotlightStage
+  eventName: string
+  whenWhere: string
+  title: string
+  description: string
+  result: string
+  org: Org | null
+  lineup: Member[]
+  cta: { label: string; href: string } | null
+  secondary: { label: string; href: string } | null
+}
+
+// Null unless the band is switched on, has a title, and its hide-after time has
+// not passed. Pages revalidate hourly, so it disappears within an hour of that.
+export async function getSpotlight(): Promise<SpotlightContent | null> {
+  const payload = await getPayloadClient()
+  let s: Record<string, unknown>
+  try {
+    s = (await payload.findGlobal({ slug: 'spotlight', depth: 2 })) as unknown as Record<string, unknown>
+  } catch {
+    return null
+  }
+  const text = (k: string) => (typeof s[k] === 'string' ? (s[k] as string).trim() : '')
+  if (!s.enabled || !text('title')) return null
+  const hideAfter = s.hideAfter ? new Date(s.hideAfter as string).getTime() : NaN
+  if (Number.isFinite(hideAfter) && Date.now() > hideAfter) return null
+
+  const link = (label: string, href: string) =>
+    label && href && isSafeHref(href) ? { label, href } : null
+  const stage = (['upcoming', 'live', 'result'] as const).find((v) => v === s.stage) ?? 'live'
+
+  return {
+    stage,
+    eventName: text('eventName'),
+    whenWhere: text('whenWhere'),
+    title: text('title'),
+    description: text('description'),
+    result: text('result'),
+    org: asOrg(s.org as Org | string | null),
+    lineup: resolveMany(s.members as (Member | string)[] | null).filter((m) => (m as { isActive?: boolean | null }).isActive !== false),
+    cta: link(text('ctaLabel'), text('ctaUrl')),
+    secondary: link(text('secondaryLabel'), text('secondaryUrl')),
+  }
+}

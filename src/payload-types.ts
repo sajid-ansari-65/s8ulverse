@@ -120,6 +120,7 @@ export interface Config {
     'site-settings': SiteSetting;
     navigation: Navigation;
     homepage: Homepage;
+    spotlight: Spotlight;
     'featured-event': FeaturedEvent;
     'page-intros': PageIntro;
   };
@@ -127,6 +128,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
+    spotlight: SpotlightSelect<false> | SpotlightSelect<true>;
     'featured-event': FeaturedEventSelect<false> | FeaturedEventSelect<true>;
     'page-intros': PageIntrosSelect<false> | PageIntrosSelect<true>;
   };
@@ -1601,6 +1603,61 @@ export interface Homepage {
   createdAt?: string | null;
 }
 /**
+ * A band under the homepage hero for one big moment, such as a final. Switch it on, pick the stage, and set when it should disappear.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "spotlight".
+ */
+export interface Spotlight {
+  id: number;
+  enabled?: boolean | null;
+  /**
+   * Sets the badge and the dot.
+   */
+  stage: 'upcoming' | 'live' | 'result';
+  /**
+   * The band disappears after this time (within an hour). Leave empty to keep it up.
+   */
+  hideAfter?: string | null;
+  /**
+   * Short name, also used in the ticker. Example: PMGC 2026 Grand Finals
+   */
+  eventName?: string | null;
+  /**
+   * Example: 11–13 Dec, Istanbul
+   */
+  whenWhere?: string | null;
+  /**
+   * The big line. Keep it under about 50 characters.
+   */
+  title?: string | null;
+  /**
+   * One or two sentences.
+   */
+  description?: string | null;
+  /**
+   * Shown large when the stage is "Final result". Example: Runners-up
+   */
+  result?: string | null;
+  /**
+   * Colours the band with this org’s kit.
+   */
+  org?: (number | null) | Organization;
+  /**
+   * Up to six players, shown with their photos.
+   */
+  members?: (number | Member)[] | null;
+  /**
+   * Example: Watch live
+   */
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
+  secondaryLabel?: string | null;
+  secondaryUrl?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Not shown on the site any more: the EWC pages now come from Content → Event editions. Kept so old values are not lost.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1803,6 +1860,29 @@ export interface HomepageSelect<T extends boolean = true> {
   ctaPrimaryHref?: T;
   ctaSecondaryLabel?: T;
   ctaSecondaryHref?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "spotlight_select".
+ */
+export interface SpotlightSelect<T extends boolean = true> {
+  enabled?: T;
+  stage?: T;
+  hideAfter?: T;
+  eventName?: T;
+  whenWhere?: T;
+  title?: T;
+  description?: T;
+  result?: T;
+  org?: T;
+  members?: T;
+  ctaLabel?: T;
+  ctaUrl?: T;
+  secondaryLabel?: T;
+  secondaryUrl?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

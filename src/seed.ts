@@ -495,6 +495,10 @@ const run = async () => {
     memberSlugs?: string[]
   }
   const achievements: AchSeed[] = [
+    { slug: 'bmsd-2026-champions', year: '2026', title: 'BMSD 2026 Champions', category: 'BGMI', sortKey: 202604,
+      type: 'Team', placement: 'CHAMPION', orgSlug: 'soul', gameSlug: 'bgmi', teamSlug: 'team-iqoosoul',
+      memberSlugs: ['nakul', 'goblin', 'legit', 'jokerr'],
+      description: 'Team iQOOSouL overturn a 28-point deficit on the final day in Hyderabad to win the BGMI Showdown with 155 points, and go on to the PMGC 2026 Grand Finals.' },
     { slug: 'bgis-2026-champions', year: '2026', title: 'BGIS 2026 Champions', category: 'BGMI', sortKey: 202602,
       type: 'Team', placement: 'CHAMPION', orgSlug: 'soul', gameSlug: 'bgmi', teamSlug: 'team-iqoosoul',
       memberSlugs: ['nakul', 'goblin', 'legit', 'jokerr', 'thunder'],

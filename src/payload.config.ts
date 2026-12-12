@@ -25,6 +25,7 @@ import { SiteSettings } from './globals/SiteSettings'
 import { Homepage } from './globals/Homepage'
 import { FeaturedEvent } from './globals/FeaturedEvent'
 import { PageIntros } from './globals/PageIntros'
+import { Spotlight } from './globals/Spotlight'
 import { withGlobalRevalidate, withRevalidate } from './lib/revalidate'
 
 const filename = fileURLToPath(import.meta.url)
@@ -130,7 +131,7 @@ export default buildConfig({
     withRevalidate(Media),
     Users,
   ],
-  globals: [SiteSettings, Navigation, Homepage, FeaturedEvent, PageIntros].map(
+  globals: [SiteSettings, Navigation, Homepage, Spotlight, FeaturedEvent, PageIntros].map(
     withGlobalRevalidate,
   ),
   editor: lexicalEditor(),

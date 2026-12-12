@@ -8,6 +8,7 @@ import { LiveNowSection } from '@/components/site/LiveNowSection'
 import { MatchTicker, type TickerItem } from '@/components/site/MatchTicker'
 import { TrophyWall } from '@/components/site/TrophyWall'
 import { KitShowcase } from '@/components/site/KitShowcase'
+import { SpotlightBand } from '@/components/site/SpotlightBand'
 import { OrgsGrid } from '@/components/site/OrgsGrid'
 import { RosterGrid } from '@/components/site/RosterGrid'
 import { FoundersGrid } from '@/components/site/FoundersStrip'
@@ -27,6 +28,7 @@ import {
   getPageIntros,
   getRosterStats,
   getSiteSettings,
+  getSpotlight,
   getUpcomingMatches,
 } from '@/lib/data'
 import { playerUrl, siteUrl } from '@/lib/urls'
@@ -66,7 +68,7 @@ function TeaserHeading({
 }
 
 export default async function HomePage() {
-  const [orgs, members, stats, matches, home, editions, site, nav, achievements, founders, intros] = await Promise.all([
+  const [orgs, members, stats, matches, home, editions, site, nav, achievements, founders, intros, spot] = await Promise.all([
     getAllOrgs(),
     getFeaturedMembers(),
     getRosterStats(),
@@ -78,6 +80,7 @@ export default async function HomePage() {
     getAchievements(),
     getFounders(),
     getPageIntros(),
+    getSpotlight(),
   ])
   const orgNames = orgs.length ? orgs.map((o) => o.shortName ?? o.name) : site.familyOrgs
 
@@ -88,6 +91,14 @@ export default async function HomePage() {
   // Broadcast ticker: the latest titles (gold), the newest EWC finish, then any
   // real live/upcoming fixtures (past-dated ones are filtered out in the reader).
   const tickerItems: TickerItem[] = [
+    // The spotlight moment (a final in progress, say) leads the strip.
+    ...(spot && spot.eventName
+      ? [{
+          label: spot.eventName,
+          sub: spot.stage === 'result' && spot.result ? spot.result : (spot.org?.name ?? spot.whenWhere) || undefined,
+          status: (spot.stage === 'upcoming' ? 'upcoming' : spot.stage === 'live' ? 'live' : 'result') as TickerItem['status'],
+        }]
+      : []),
     ...achievements
       .filter((a) => a.placement === 'CHAMPION')
       .slice(0, 4)
@@ -155,6 +166,9 @@ export default async function HomePage() {
           heroCtaHref: home.heroCtaHref,
         }}
       />
+
+      {/* SPOTLIGHT — one big moment (a final, a qualifier), from the Spotlight global. */}
+      {spot && <SpotlightBand spot={spot} />}
 
       {/* Broadcast results/schedule strip — season at a glance. */}
       <MatchTicker items={tickerItems} />
