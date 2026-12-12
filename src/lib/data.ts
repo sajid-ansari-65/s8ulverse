@@ -760,7 +760,13 @@ const DEFAULT_KITS: HomepageKit[] = [
     image: { src: '/kits/soul-2026.webp', width: 674, height: 947 },
     imageBack: { src: '/kits/soul-2026-back.webp', width: 644, height: 944 },
   },
-  { org: 'S8UL', kitName: 'EWC 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
+  {
+    org: 'S8UL',
+    kitName: 'Official team wear 2026',
+    primary: '#1b6fff',
+    secondary: '#f4f7ff',
+    image: { src: '/kits/s8ul-2026.webp', width: 457, height: 502 },
+  },
   { org: '8Bit', kitName: 'BMPS 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
 ]
 

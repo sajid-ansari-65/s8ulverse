@@ -3,10 +3,10 @@ import { TiltCard } from '@/components/motion/TiltCard'
 import { Container, SectionHeading } from '@/components/ui'
 import type { HomepageKit } from '@/lib/data'
 
-// The season's kits + sponsor wall. A kit with a photo of the real shirt leads
-// the section as one wide card; kits without one are drawn in CSS from their two
-// colours and sit below it as compact rows. Data: the Homepage global (kits[] /
-// sponsors[]), with family defaults supplied by the reader.
+// The season's kits + sponsor wall. Each kit with a photo of the real shirt gets
+// one wide card, the photo side alternating; kits without one are drawn in CSS
+// from their two colours and sit below as compact rows. Data: the Homepage
+// global (kits[] / sponsors[]), with family defaults supplied by the reader.
 
 function Mesh({ kit }: { kit: HomepageKit }) {
   return (
@@ -104,8 +104,9 @@ export function KitShowcase({
   sponsors: string[]
 }) {
   if (!kits.length) return null
-  const lead = kits.find((k) => k.image)
-  const rest = kits.filter((k) => k !== lead)
+  const photoKits = kits.filter((k) => k.image)
+  const rest = kits.filter((k) => !k.image)
+  const hasPhoto = photoKits.length > 0
   return (
     <Container className="pt-28">
       <Reveal>
@@ -118,62 +119,65 @@ export function KitShowcase({
 
       <RevealStagger
         stagger={0.1}
-        className={`mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 ${lead ? '' : 'lg:grid-cols-3'}`}
+        className={`mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 ${hasPhoto ? '' : 'lg:grid-cols-3'}`}
       >
-        {lead?.image && (
-          <RevealItem className="sm:col-span-2">
+        {photoKits.map((kit, i) => (
+          <RevealItem key={kit.org + i} className="sm:col-span-2">
             <TiltCard
-              accent={lead.primary}
+              accent={kit.primary}
               max={2}
               className="group relative overflow-hidden rounded-2xl border border-line bg-raise/40"
             >
-              <Mesh kit={lead} />
+              <Mesh kit={kit} />
               <div
                 className={`relative grid items-center gap-x-8 gap-y-8 p-6 sm:p-10 lg:px-14 lg:py-12 ${
-                  lead.imageBack ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]' : 'lg:grid-cols-2'
+                  kit.imageBack ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]' : 'lg:grid-cols-2'
                 }`}
               >
                 {/* Front overlaps the back slightly, so both read as one shirt. */}
-                <div className="flex items-center justify-center lg:order-2">
+                <div className={`flex items-center justify-center ${i % 2 === 0 ? 'lg:order-2' : ''}`}>
                   <KitImage
-                    photo={lead.image}
-                    alt={`${kitLabel(lead)}${lead.imageBack ? ', front' : ''}`}
-                    className={lead.imageBack ? 'relative z-10 w-[56%]' : 'w-full max-w-[420px]'}
+                    photo={kit.image!}
+                    alt={`${kitLabel(kit)}${kit.imageBack ? ', front' : ''}`}
+                    className={kit.imageBack ? 'relative z-10 w-[56%]' : 'w-full max-w-[420px]'}
                   />
-                  {lead.imageBack && (
+                  {kit.imageBack && (
                     <KitImage
-                      photo={lead.imageBack}
-                      alt={`${kitLabel(lead)}, back`}
+                      photo={kit.imageBack}
+                      alt={`${kitLabel(kit)}, back`}
                       className="-ml-[9%] w-[53.5%]"
                     />
                   )}
                 </div>
-                <div className="lg:self-end">
+                <div className={`lg:self-end ${i % 2 === 1 ? 'lg:text-right' : ''}`}>
                   <h3 className="display text-balance text-6xl leading-[0.9] text-bone sm:text-8xl">
-                    {lead.org}
+                    {kit.org}
                   </h3>
-                  {lead.kitName && <p className="mt-4 text-lg text-bone-dim">{lead.kitName}</p>}
+                  {kit.kitName && <p className="mt-4 text-lg text-bone-dim">{kit.kitName}</p>}
                 </div>
               </div>
             </TiltCard>
           </RevealItem>
-        )}
+        ))}
 
         {rest.map((kit, i) => (
-          <RevealItem key={kit.org + i} className="h-full">
+          <RevealItem
+            key={kit.org + i}
+            className={`h-full ${hasPhoto && rest.length % 2 === 1 && i === rest.length - 1 ? 'sm:col-span-2' : ''}`}
+          >
             <TiltCard
               accent={kit.primary}
               className={`group relative h-full overflow-hidden rounded-2xl border border-line bg-raise/40 ${
-                lead ? 'p-6' : 'p-8'
+                hasPhoto ? 'p-6' : 'p-8'
               }`}
             >
               <Mesh kit={kit} />
               {/* Beside a real shirt the drawn one steps back to a small row. */}
-              <div className={lead ? 'relative flex items-center gap-6' : 'relative text-center'}>
-                <div className={lead ? 'w-20 shrink-0' : undefined}>
-                  <Jersey primary={kit.primary} secondary={kit.secondary} compact={Boolean(lead)} />
+              <div className={hasPhoto ? 'relative flex items-center gap-6' : 'relative text-center'}>
+                <div className={hasPhoto ? 'w-20 shrink-0' : undefined}>
+                  <Jersey primary={kit.primary} secondary={kit.secondary} compact={hasPhoto} />
                 </div>
-                <div className={lead ? 'min-w-0' : 'mt-7'}>
+                <div className={hasPhoto ? 'min-w-0' : 'mt-7'}>
                   <h3 className="display text-3xl text-bone">{kit.org}</h3>
                   {kit.kitName && <p className="mt-1 text-sm text-bone-dim">{kit.kitName}</p>}
                 </div>
