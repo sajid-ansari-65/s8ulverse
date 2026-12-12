@@ -767,7 +767,13 @@ const DEFAULT_KITS: HomepageKit[] = [
     secondary: '#f4f7ff',
     image: { src: '/kits/s8ul-2026.webp', width: 457, height: 502 },
   },
-  { org: '8Bit', kitName: 'BMPS 2026', primary: '#1b6fff', secondary: '#f4f7ff' },
+  {
+    org: '8Bit',
+    kitName: 'BMPS 2026',
+    primary: '#f2601f',
+    secondary: '#f5f5f3',
+    image: { src: '/kits/8bit-2026.webp', width: 564, height: 697 },
+  },
 ]
 
 export async function getHomepage(): Promise<HomepageContent> {

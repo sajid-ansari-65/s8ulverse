@@ -3,9 +3,9 @@ import { TiltCard } from '@/components/motion/TiltCard'
 import { Container, SectionHeading } from '@/components/ui'
 import type { HomepageKit } from '@/lib/data'
 
-// The season's kits + sponsor wall. Each kit with a photo of the real shirt gets
-// one wide card, the photo side alternating; kits without one are drawn in CSS
-// from their two colours and sit below as compact rows. Data: the Homepage
+// The season's kits + sponsor wall. The first kit with a photo of the real shirt
+// leads as one wide card; the other photographed kits sit below it in pairs.
+// Kits without a photo are drawn in CSS from their two colours as compact rows. Data: the Homepage
 // global (kits[] / sponsors[]), with family defaults supplied by the reader.
 
 function Mesh({ kit }: { kit: HomepageKit }) {
@@ -24,10 +24,13 @@ function KitImage({
   photo,
   alt,
   className,
+  fixedHeight,
 }: {
   photo: NonNullable<HomepageKit['image']>
   alt: string
   className: string
+  /** The className sets the height; the width follows the photo. */
+  fixedHeight?: boolean
 }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -38,7 +41,7 @@ function KitImage({
       height={photo.height}
       loading="lazy"
       decoding="async"
-      className={`h-auto drop-shadow-[0_30px_50px_rgba(0,0,0,0.55)] ${className}`}
+      className={`${fixedHeight ? 'w-auto' : 'h-auto'} drop-shadow-[0_30px_50px_rgba(0,0,0,0.55)] ${className}`}
     />
   )
 }
@@ -105,8 +108,10 @@ export function KitShowcase({
 }) {
   if (!kits.length) return null
   const photoKits = kits.filter((k) => k.image)
+  const lead = photoKits[0]
+  const shirts = photoKits.slice(1)
   const rest = kits.filter((k) => !k.image)
-  const hasPhoto = photoKits.length > 0
+  const hasPhoto = Boolean(lead)
   return (
     <Container className="pt-28">
       <Reveal>
@@ -121,8 +126,8 @@ export function KitShowcase({
         stagger={0.1}
         className={`mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 ${hasPhoto ? '' : 'lg:grid-cols-3'}`}
       >
-        {photoKits.map((kit, i) => (
-          <RevealItem key={kit.org + i} className="sm:col-span-2">
+        {lead && [lead].map((kit) => (
+          <RevealItem key={kit.org} className="sm:col-span-2">
             <TiltCard
               accent={kit.primary}
               max={2}
@@ -135,7 +140,7 @@ export function KitShowcase({
                 }`}
               >
                 {/* Front overlaps the back slightly, so both read as one shirt. */}
-                <div className={`flex items-center justify-center ${i % 2 === 0 ? 'lg:order-2' : ''}`}>
+                <div className="flex items-center justify-center lg:order-2">
                   <KitImage
                     photo={kit.image!}
                     alt={`${kitLabel(kit)}${kit.imageBack ? ', front' : ''}`}
@@ -149,11 +154,40 @@ export function KitShowcase({
                     />
                   )}
                 </div>
-                <div className={`lg:self-end ${i % 2 === 1 ? 'lg:text-right' : ''}`}>
+                <div className="lg:self-end">
                   <h3 className="display text-balance text-6xl leading-[0.9] text-bone sm:text-8xl">
                     {kit.org}
                   </h3>
                   {kit.kitName && <p className="mt-4 text-lg text-bone-dim">{kit.kitName}</p>}
+                </div>
+              </div>
+            </TiltCard>
+          </RevealItem>
+        ))}
+
+        {shirts.map((kit, i) => (
+          <RevealItem
+            key={kit.org + i}
+            className={`h-full ${shirts.length % 2 === 1 && i === shirts.length - 1 ? 'sm:col-span-2' : ''}`}
+          >
+            <TiltCard
+              accent={kit.primary}
+              max={3}
+              className="group relative h-full overflow-hidden rounded-2xl border border-line bg-raise/40"
+            >
+              <Mesh kit={kit} />
+              <div className="relative flex h-full flex-col p-6 sm:p-10">
+                <div className="flex flex-1 items-center justify-center">
+                  <KitImage
+                    photo={kit.image!}
+                    alt={kitLabel(kit)}
+                    fixedHeight
+                    className="h-[300px] max-w-full object-contain sm:h-[340px] lg:h-[420px]"
+                  />
+                </div>
+                <div className="mt-8">
+                  <h3 className="display text-5xl leading-[0.9] text-bone sm:text-6xl">{kit.org}</h3>
+                  {kit.kitName && <p className="mt-3 text-bone-dim">{kit.kitName}</p>}
                 </div>
               </div>
             </TiltCard>
